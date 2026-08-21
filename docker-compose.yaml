@@ -1,0 +1,13 @@
+services:
+
+  backend:
+    build:
+      context: ./src/backend
+    
+    container_name: project15-backend
+
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+
+    ports:
+      - "8000:8000"

@@ -36,9 +36,9 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 
-@app.get("/health", tags=["System"])
+@app.get("/", tags=["System"])
 async def health_check():
-    """Lightweight health check that does not read or process any data."""
+    """Lightweight health check on start that does not read or process any data."""
     return {"status": "ok", "mode": "stateless"}
 
 

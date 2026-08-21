@@ -1,5 +1,6 @@
 import os
 import json
+import logging
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,6 +8,8 @@ from openai import AsyncOpenAI
 
 from schemas import TransformationRequest, TransformationResponse
 from prompts import SYSTEM_PROMPT, USER_PROMPT_TEMPLATE
+
+logger = logging.getLogger("uvicorn.error")
 
 # Load environment variables
 load_dotenv()
@@ -32,14 +35,25 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # Extensions typically require a wildcard, or specify chrome-extension://<EXTENSION_ID>
     allow_credentials=False,  # Disable credential transmission to ensure statelessness
-    allow_methods=["POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
 )
 
+
 @app.get("/", tags=["System"])
 async def health_check():
+    return {
+        "status": "ok", 
+        "mode": "stateless"
+    }
+
+@app.get("/health", tags=["System"])
+async def health_check():
     """Lightweight health check on start that does not read or process any data."""
-    return {"status": "ok", "mode": "stateless"}
+    return {
+        "status": "ok",
+        "mode": "stateless"
+    }
 
 
 @app.post(
@@ -83,8 +97,17 @@ async def transform_web_content(payload: TransformationRequest):
 
         return parsed_response
 
+    except HTTPException:
+        raise
+
     except Exception as e:
         # Do not log the original text in case of an exception; only return a safe error
+        logger.exception(
+            "LLM/API error: %s: %s",
+            type(e).__name__,
+            str(e)
+        )
+
         raise HTTPException(
             status_code=500, 
             detail="An error occurred while reshaping the text."

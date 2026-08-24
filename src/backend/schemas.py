@@ -1,70 +1,82 @@
-from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Literal, Optional
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+)
+
+# Base model for rejecting undeclared fields and removing surrounding whitespace
+class StrictModel(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
+
+# Single original content block received from the frontend
+class SourceBlock(StrictModel):
+    block_id: str = Field(
+        min_length=1,
+        description="A unique identifier assigned to the original DOM element"
+    )
+    element_type: Literal[
+        "heading",
+        "paragraph",
+        "list_item",
+        "link",
+        "button",
+        "image_alt"
+    ] = Field(description="The semantic type of the extracted webpage element")
+    text: str = Field(
+        min_length=1,
+        description="The cleaned visible text extracted from the DOM element"
+    )
 
 # Single bullet point
-class BulletPoint(BaseModel):
-    icon: str = Field(
-        description="A semantic icon label that best represents the bullet point, such as [INFO], [WARNING], [TIME], [PERSON], [LOCATION], [ACTION], or [MONEY]"
-    )
-    text: str = Field(
-        description="A concise, active-voice, single-sentence statement of the core fact, preserving all key proper nouns and data from the original text."
-    )
+class BulletPoint(StrictModel):
+    icon: Literal[
+        "[INFO]",
+        "[WARNING]",
+        "[TIME]",
+        "[PERSON]",
+        "[LOCATION]",
+        "[ACTION]",
+        "[MONEY]"
+    ] = Field(description="A semantic icon label that best represents the bullet point, " \
+        "such as [INFO], [WARNING], [TIME], [PERSON], [LOCATION], [ACTION], or [MONEY]")
+    text: str = Field(description="A concise, active-voice, single-sentence statement of the core fact, " \
+                "preserving all key proper nouns and data from the original text.")
 
-# Single transformed content block (corresponding to a paragraph or section on the webpage)
-class TransformedBlock(BaseModel):
-    block_id: str = Field(description="A unique identifier for the paragraph or content block")
+# Single transformed content block (corresponding to an original webpage block)
+class TransformedBlock(StrictModel):
+    block_id: str = Field(description="The exact block_id copied from the corresponding input block")
     headline: str = Field(description="A concise core topic for the block (no more than 6 words)")
     bullet_points: List[BulletPoint] = Field(description="A hierarchical list of decomposed key points")
-    key_entities: List[str] = Field(
-        default_factory=list, 
-        description="Extracted key proper nouns, terms, or numbers to avoid information loss"
-    )
+    key_entities: List[str] = Field(description="Extracted key proper nouns, terms, dates, "
+                                "or numbers to avoid information loss")
 
-# Final response returned to the frontend
-class TransformationResponse(BaseModel):
-    blocks: List[TransformedBlock]
-    compliance_passed: bool = Field(
-        default=True, 
-        description="Guardrail validation flag: indicates whether the output is entirely based on the original text and uses no condescending tone"
-    )
+# Structured output returned by the LLM to the backend
+class ModelTransformationOutput(StrictModel):
+    blocks: List[TransformedBlock] = Field(description="The ordered list of transformed content blocks")
+
+# Final response returned by the backend to the frontend
+class TransformationResponse(StrictModel):
+    blocks: List[TransformedBlock] = Field(description="The ordered list of validated transformed content blocks")
+    compliance_passed: bool = Field(description="Guardrail validation flag set by the backend " \
+                                "after validating the model output")
 
 # Request body sent by the frontend
-class TransformationRequest(BaseModel):
-    url_domain: Optional[str] = Field(None, description="Source domain, used only for contextual inference; strictly prohibited from being stored or associated with an identity")
-    blocks: List[dict] = Field(
-        description="A list of original text blocks containing block_id and text, for example [{'block_id': 'p-1', 'text': '...'}]"
+class TransformationRequest(StrictModel):
+    url_domain: Optional[str] = Field(
+        None,
+        description="Source hostname only, such as mail.google.com; no URL path or query"
     )
+    blocks: List[SourceBlock] = Field(description="An ordered list of original webpage blocks " \
+                                    "containing block_id, element_type, and text")
 
-    # # 单个要点
-# class BulletPoint(BaseModel):
-#     icon: str = Field(
-#         description="最能代表该要点的语义图标标签，如 [INFO], [WARNING], [TIME], [PERSON], [LOCATION], [ACTION], [MONEY]"
-#     )
-#     text: str = Field(
-#         description="简洁、主动语态、单句表达的核心事实，保留原文的所有关键专有名词与数据。"
-#     )
-
-# # 单个重构后的内容块（对应网页中的一个段落或小节）
-# class TransformedBlock(BaseModel):
-#     block_id: str = Field(description="段落或区块的唯一标识符")
-#     headline: str = Field(description="该区块的简短核心主题（不超过 6 个词）")
-#     bullet_points: List[BulletPoint] = Field(description="分解后的层级化要点列表")
-#     key_entities: List[str] = Field(
-#         default_factory=list, 
-#         description="提取的关键专有名词、术语或数字，避免信息遗漏"
-#     )
-
-# # 最终返回给前端的响应
-# class TransformationResponse(BaseModel):
-#     blocks: List[TransformedBlock]
-#     compliance_passed: bool = Field(
-#         default=True, 
-#         description="护栏校验标识：是否完全基于原文且无居高临下的语气"
-#     )
-
-# # 前端发来的请求体
-# class TransformationRequest(BaseModel):
-#     url_domain: Optional[str] = Field(None, description="来源域名，仅用于上下文推断，严禁记录或关联身份")
-#     blocks: List[dict] = Field(
-#         description="包含 block_id 和 text 的原文段落列表，例如 [{'block_id': 'p-1', 'text': '...'}]"
-#     )
+    @field_validator("url_domain")
+    @classmethod
+    def require_hostname_only(cls, value):
+        if value is not None and any(part in value for part in ("://", "/", "?", "#")):
+            raise ValueError("url_domain must contain a hostname only")
+        return value

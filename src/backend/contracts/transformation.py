@@ -41,9 +41,10 @@ class BulletPoint(StrictModel):
         "[PERSON]",
         "[LOCATION]",
         "[ACTION]",
-        "[MONEY]"
+        "[MONEY]",
+        "[DEFINITION]"
     ] = Field(description="A semantic icon label that best represents the bullet point, " \
-        "such as [INFO], [WARNING], [TIME], [PERSON], [LOCATION], [ACTION], or [MONEY]")
+        "such as [INFO], [WARNING], [TIME], [PERSON], [LOCATION], [ACTION], [MONEY], or [DEFINITION]")
     text: str = Field(description="A concise, active-voice, single-sentence statement of the core fact, " \
                 "preserving all key proper nouns and data from the original text.")
 

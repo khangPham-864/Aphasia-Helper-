@@ -57,55 +57,289 @@ Your repository is part of your project evidence. It should show regular progres
 
 ## How to run the extension and check results
 
-Start the composed gateway before testing Simplify. There is no DemoProgram hop.
+# Run and Test the Aphasia Helper Extension
 
-### 1. Start backend + nginx gateway
+The extension can use either of these runtime modes:
 
-**Public entry on port 8080** (`POST /simplify`):
+| Mode | Public URL used by the extension | Request path |
+| --- | --- | --- |
+| **Docker** | `http://localhost:8080/simplify` | Extension → Nginx → FastAPI |
+| **Local Python** | `http://localhost:8080/simplify` | Extension → FastAPI directly |
 
-```bash
+There is no `DemoProgram.py` hop in either mode.
+
+> **Choose one mode at a time.** Both modes use host port `8080`, so Docker and
+> local Uvicorn cannot listen on that port at the same time.
+
+The default provider is `mock`. It returns the original HTML unchanged and does
+not require an API key.
+
+---
+
+# Option A — Run with Docker and Nginx
+
+Use this mode to test the complete deployed request path:
+
+~~~text
+Chrome or Edge extension
+  -> http://localhost:8080/simplify
+  -> Nginx gateway on container port 80
+  -> FastAPI backend on container port 8000
+~~~
+
+Host port `8000` is not published in this mode.
+
+## A1. Open a terminal in the repository root
+
+Open PowerShell in:
+
+~~~text
+d:\KHANG\UQ\SEM 2- 2026\Studio\sourcecode
+~~~
+
+The terminal must be in the folder containing `docker-compose.yaml`.
+
+## A2. Start the backend and Nginx gateway
+
+~~~powershell
 docker compose up --build
-```
+~~~
 
-Default `LLM_PROVIDER` is `mock`. Host port `8000` is not published.
+Leave this terminal open. The public API entry is:
 
-### 2. Load the extension
+~~~text
+http://localhost:8080
+~~~
 
-The extension is Manifest V3 and works the same in Edge or Chrome:
+The provider defaults to `mock` when `LLM_PROVIDER` is not set.
 
-1. Open `edge://extensions` (or `chrome://extensions`)
-2. Turn on **Developer mode**
-3. Click **Load unpacked**
-4. Select folder:
-   `d:\KHANG\UQ\SEM 2- 2026\Studio\sourcecode\src\frontend\ChromeExtension`
-5. Pin **Aphasia Helper!** so the icon is easy to click
+## A3. Verify the gateway
 
-### 3. Test on Australia Post
+Open a second terminal and run:
 
-1. Open https://auspost.com.au
-2. **Refresh the page once** after loading the extension (so `content.js` injects)
-3. Click the extension icon → popup appears
-4. Click **Simplify**
-5. The page body HTML is replaced with the simplified HTML
+~~~powershell
+curl.exe http://localhost:8080/health
+~~~
 
-With `LLM_PROVIDER=mock` (default), the returned HTML equals the input `document.body.innerHTML`. That is the dummy provider, not nginx being a mock.
+Expected result:
 
-### 4. If nothing happens
+- HTTP status `200`
+- A JSON body containing `"status": "ok"`
 
-| Symptom | Likely cause |
-| --- | --- |
-| Popup says simplify failed | Gateway not on 8080, or the page was not refreshed after loading the extension |
-| Popup opens but Simplify fails on some pages | Restricted pages (`edge://`, Chrome Web Store, etc.) — auspost.com.au should be fine |
-| Works but the page looks unchanged | Mock LLM echoes the input HTML — expected until you switch `LLM_PROVIDER=gemini` |
+If this health request fails, fix the Docker or gateway problem before testing
+the extension.
 
-### 5. Quick mental picture
+## A4. Load the extension
 
-```text
-Click extension icon  →  small popup (Simplify)
-Click Simplify        →  content.js reads document.body.innerHTML
-                          →  background.js POST localhost:8080/simplify
-                          →  nginx → FastAPI
-                          →  content.js replaces document.body.innerHTML
-```
+The Manifest V3 extension works in both Microsoft Edge and Google Chrome.
 
-Pin the extension, refresh AusPost, open the popup, click **Simplify**, then look at the **page**, not only the tiny popup.
+1. Open `edge://extensions` or `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked**.
+4. Select:
+
+   ~~~text
+   .\src\frontend\ChromeExtension
+   ~~~
+
+5. Pin **Aphasia Helper!** so its icon is easy to access.
+
+If the extension is already loaded, use the extension page's **Reload** button
+after changing extension code.
+
+## A5. Test on Australia Post
+
+1. Open [Australia Post](https://auspost.com.au).
+2. Refresh the page once after loading or reloading the extension. This allows
+   `content.js` to be injected.
+3. Click the **Aphasia Helper!** extension icon.
+4. Click **Simplify** in the popup.
+5. Look at the website page, not only the small popup.
+
+The request flow is:
+
+~~~text
+Click Simplify
+  -> content.js reads document.body.innerHTML
+  -> background.js sends POST http://localhost:8080/simplify
+  -> Nginx forwards the request to backend:8000
+  -> FastAPI returns { "simplified": "<html>" }
+  -> content.js replaces document.body.innerHTML
+~~~
+
+With `LLM_PROVIDER=mock`, the returned HTML equals the original
+`document.body.innerHTML`. The page may therefore look unchanged. The mock is
+the selected LLM provider; Nginx itself is not a mock.
+
+## A6. Stop Docker
+
+Press `Ctrl+C` in the terminal running Compose.
+
+If you plan to switch to local mode, make sure the Compose services have
+released port `8080`:
+
+~~~powershell
+docker compose down
+~~~
+
+---
+
+# Option B — Run FastAPI Locally Without Docker
+
+Use this mode for direct backend development:
+
+~~~text
+Chrome or Edge extension
+  -> http://localhost:8080/simplify
+  -> local FastAPI/Uvicorn process
+~~~
+
+In this mode:
+
+- Nginx is not running.
+- Docker is not required for the request.
+- Uvicorn listens directly on host port `8080`.
+- The extension URL does not need to change.
+
+## B1. Make sure Docker is not using port 8080
+
+If Compose is still running, stop it from the repository root:
+
+~~~powershell
+docker compose down
+~~~
+
+You cannot start local Uvicorn on `8080` while the gateway is already using that
+port.
+
+## B2. Open a terminal in the repository root
+
+
+## B3. Enter the backend folder
+
+This step is required so the backend imports and `src/backend/.env` loading work
+as expected:
+
+~~~powershell
+cd src\backend
+~~~
+
+## B4. Install the Python packages
+
+~~~powershell
+pip install -r requirements.txt
+~~~
+
+The default `mock` provider does not require a `.env` file.
+
+## B5. Start FastAPI directly on port 8080
+
+~~~powershell
+python -m uvicorn main:app --host 127.0.0.1 --port 8080 --reload
+~~~
+
+Leave this terminal open. You should see output similar to:
+
+~~~text
+Uvicorn running on http://127.0.0.1:8080
+~~~
+
+Port `8080` replaces the Nginx public entry in this local mode. Do not start
+Uvicorn on `8000` for extension testing unless you also change the extension
+URL.
+
+## B6. Verify the local API
+
+Open a second terminal and run:
+
+~~~powershell
+curl.exe http://localhost:8080/health
+~~~
+
+Expected result:
+
+- HTTP status `200`
+- A JSON body containing `"status": "ok"`
+
+## B7. Load the extension
+
+1. Open `edge://extensions` or `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked**.
+4. Select:
+
+   ~~~text
+   .\src\frontend\ChromeExtension
+   ~~~
+
+5. Pin **Aphasia Helper!**.
+
+If it is already loaded, reload it from the extensions page after changing its
+code.
+
+## B8. Test on Australia Post
+
+1. Open [Australia Post](https://auspost.com.au).
+2. Refresh the website once so `content.js` is injected.
+3. Click the extension icon.
+4. Click **Simplify**.
+5. Check the website page for the result.
+
+The local request flow is:
+
+~~~text
+Click Simplify
+  -> content.js reads document.body.innerHTML
+  -> background.js sends POST http://localhost:8080/simplify
+  -> local FastAPI handles the request directly
+  -> content.js replaces document.body.innerHTML
+~~~
+
+With the default `mock` provider, the page may look unchanged even though the
+request completed successfully.
+
+## B9. Stop the local server
+
+Press `Ctrl+C` in the terminal running Uvicorn.
+
+---
+
+# Troubleshooting
+
+| Symptom | Likely cause | What to check |
+| --- | --- | --- |
+| Uvicorn reports that port 8080 is already in use | The Docker gateway or another process is already using port 8080 | Stop Compose before using local mode |
+| Docker cannot publish port 8080 | Local Uvicorn or another process is already using port 8080 | Stop the local process before starting Compose |
+| `/health` does not respond in Docker mode | Backend or Nginx is not ready | Check `docker compose ps` and container logs |
+| `/health` does not respond in local mode | Uvicorn is not running or started from the wrong folder | Start it from `src\backend` on port 8080 |
+| Popup says simplification failed | Nothing is listening on port 8080, or the content script was not injected | Check `/health`, then refresh the website |
+| Popup opens but Simplify fails on some pages | Browser-restricted pages do not allow normal content scripts | Test on `https://auspost.com.au`, not `edge://` pages or the Chrome Web Store |
+| The request succeeds but the page looks unchanged | The mock provider echoes the original HTML | This is expected until switching to Gemini or OpenAI |
+| Extension changes are not appearing | The unpacked extension or website was not reloaded | Reload the extension, then refresh the website |
+
+---
+
+# Quick verification checklist
+
+## Docker mode
+
+- [ ] Docker Desktop is running.
+- [ ] The terminal is in the repository root.
+- [ ] `docker compose up --build` is running.
+- [ ] `http://localhost:8080/health` returns HTTP 200.
+- [ ] The extension was loaded or reloaded.
+- [ ] Australia Post was refreshed after loading the extension.
+- [ ] **Simplify** was clicked.
+- [ ] The result was checked on the webpage.
+
+## Local mode
+
+- [ ] Docker is not using port 8080.
+- [ ] The terminal was changed to `src\backend`.
+- [ ] Python dependencies were installed.
+- [ ] Uvicorn is running on `127.0.0.1:8080`.
+- [ ] `http://localhost:8080/health` returns HTTP 200.
+- [ ] The extension was loaded or reloaded.
+- [ ] Australia Post was refreshed after loading the extension.
+- [ ] **Simplify** was clicked.
+- [ ] The result was checked on the webpage.

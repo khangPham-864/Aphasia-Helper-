@@ -1,26 +1,22 @@
-async function simplify(blocks, url_domain) {
-  const response = await fetch("http://127.0.0.1:8765/transform", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url_domain, blocks })
-  });
-  if (!response.ok) {
-    throw new Error("DemoProgram could not transform");
-  }
-  return response.json();
-}
 
-document.getElementById("simplifyBtn").addEventListener("click", async function () {
+// The popup can't touch the page's DOM directly (it's a separate, isolated
+// page) — it just tells the content script already running in the active
+// tab to do the work, then reports back whether that succeeded.
+
+document.getElementById("simplifyBtn").addEventListener("click", async () => {
   const resultEl = document.getElementById("result");
-  resultEl.textContent = "Working…";
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const extracted = await chrome.tabs.sendMessage(tab.id, { type: "extract-blocks" });
-    const data = await simplify(extracted.blocks, extracted.url_domain);
-    await chrome.tabs.sendMessage(tab.id, { type: "draw-hci", data: data });
-    const passed = data.compliance_passed ? "passed" : "failed";
-    resultEl.textContent = "Transformed " + extracted.blocks.length + " blocks (" + passed + ")";
-  } catch (err) {
-    resultEl.textContent = "DemoProgram could not transform";
-  }
+  resultEl.textContent = "Working on it...";
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+  chrome.tabs.sendMessage(tab.id, { type: "RUN_SIMPLIFY" }, (response) => {
+    if (chrome.runtime.lastError || !response || !response.ok) {
+      // A common cause here: the tab was already open before you loaded/reloaded
+      // the extension, so the content script was never injected into it — open
+      // a fresh tab or refresh the page and try again.
+      resultEl.textContent = "Error — check the page's own console (F12 on the page, not the popup).";
+      return;
+    }
+    resultEl.textContent = "Done — page updated.";
+  });
 });

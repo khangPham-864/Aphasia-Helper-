@@ -1,9 +1,10 @@
 # Frontend
 
-This folder contains the Chrome extension and the Python API client that talks to the backend.
+This folder contains the Chrome extension that talks to the public nginx gateway.
 
-- `DemoProgram.py` is the live local frontend API client. It exposes `POST http://127.0.0.1:8765/transform`, which calls `transform_blocks()` and posts JSON to the public nginx gateway at `http://localhost:8080/api/v1/transform`.
-- `ChromeExtension/` is DOM + HCI: extract visible text, POST to DemoProgram, draw structured JSON.
+- Live path: extension → nginx `:8080/simplify`.
+- No DemoProgram. No `/api/v1/transform`.
+- `ChromeExtension/` grabs `document.body.innerHTML`, POSTs `{ "text" }` via `background.js`, and replaces the page body with `{ "simplified" }`.
 
 See [ChromeExtension/README.md](ChromeExtension/README.md) for extension structure, behaviours, and JSON examples.
 
@@ -14,16 +15,16 @@ Do not embed API keys in frontend or extension code.
 ## Expected extension data flow
 
 ```text
-detect page / DOM change
-  → extract semantic source blocks
-  → POST http://127.0.0.1:8765/transform (DemoProgram / transform_blocks)
-  → DemoProgram POST /api/v1/transform on the gateway
-  → reconstruct with predefined components
+popup click
+  → content.js reads document.body.innerHTML
+  → background.js POST http://localhost:8080/simplify
+  → nginx → FastAPI POST /simplify
+  → content.js replaces document.body.innerHTML
 ```
 
 ## Backend contract
 
-- Request: `TransformationRequest` — cleaned `blocks` plus optional hostname-only `url_domain`
-- Response: `TransformationResponse` — transformed `blocks` and `compliance_passed`
-- Public gateway entry: `http://localhost:8080`
-- Extension fetch target: `http://127.0.0.1:8765/transform` (never `:8080` from JavaScript)
+- Request: `{ "text": "<html...>" }`
+- Response: `{ "simplified": "<html...>" }`
+- Public write API: `http://localhost:8080/simplify`
+- Extension fetch target: `http://localhost:8080/simplify` from `background.js` only (never `:8000`)

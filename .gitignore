@@ -3,6 +3,7 @@ node_modules/
 vendor/
 
 # Environment and secrets
+src/backend/.env
 .env
 .env.local
 *.key

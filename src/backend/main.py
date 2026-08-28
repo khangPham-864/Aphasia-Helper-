@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.routes.health import router as health_router
-from api.routes.transform import router as transform_router
+from api.routes.simplify import router as simplify_router
 
 app = FastAPI(
     title="Aphasia Web Translation Gateway",
@@ -23,7 +23,7 @@ app.add_middleware(
 )
 
 app.include_router(health_router)
-app.include_router(transform_router)
+app.include_router(simplify_router)
 
 if __name__ == "__main__":
     import uvicorn

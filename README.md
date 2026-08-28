@@ -57,32 +57,17 @@ Your repository is part of your project evidence. It should show regular progres
 
 ## How to run the extension and check results
 
-Keep **both** of these running before testing Simplify.
+Start the composed gateway before testing Simplify. There is no DemoProgram hop.
 
-### 1. Start backend + DemoProgram
+### 1. Start backend + nginx gateway
 
-**Backend gateway on port 8080:**
-
-```bash
-docker compose up --build
-```
-
-**DemoProgram on port 8765** (from the repo root):
-
-```bash
-python src/frontend/DemoProgram.py
-```
-
-Should see: `Frontend API client on http://localhost:8765/transform`
-
-If DemoProgram is not running, Simplify will show **“DemoProgram could not transform”**.
-
-If either process was stopped or aborted earlier, restart both before testing:
+**Public entry on port 8080** (`POST /simplify`):
 
 ```bash
 docker compose up --build
-python src/frontend/DemoProgram.py
 ```
+
+Default `LLM_PROVIDER` is `mock`. Host port `8000` is not published.
 
 ### 2. Load the extension
 
@@ -101,33 +86,26 @@ The extension is Manifest V3 and works the same in Edge or Chrome:
 2. **Refresh the page once** after loading the extension (so `content.js` injects)
 3. Click the extension icon → popup appears
 4. Click **Simplify**
-5. Look at the page (top-right): you should get a white panel with headlines + icon + bullet text
+5. The page body HTML is replaced with the simplified HTML
 
-With `LLM_PROVIDER=mock` (default), expect:
-
-- **Headline:** Integration Test
-- **Icon:** `[INFO]`
-- **Bullet text:** the extracted page text
-
-That is correct for mock mode. Live OpenAI icons like `[TIME]` only appear when the backend is on `openai`.
+With `LLM_PROVIDER=mock` (default), the returned HTML equals the input `document.body.innerHTML`. That is the dummy provider, not nginx being a mock.
 
 ### 4. If nothing happens
 
 | Symptom | Likely cause |
 | --- | --- |
-| Popup says DemoProgram could not transform | DemoProgram not running, or gateway not on 8080 |
-| Same error, or no panel | Page not refreshed after loading extension; content script never injected |
+| Popup says simplify failed | Gateway not on 8080, or the page was not refreshed after loading the extension |
 | Popup opens but Simplify fails on some pages | Restricted pages (`edge://`, Chrome Web Store, etc.) — auspost.com.au should be fine |
-| Works but looks “dumb” / all Integration Test | Mock LLM — expected until you switch provider |
+| Works but the page looks unchanged | Mock LLM echoes the input HTML — expected until you switch `LLM_PROVIDER=gemini` |
 
 ### 5. Quick mental picture
 
 ```text
 Click extension icon  →  small popup (Simplify)
-Click Simplify        →  extract text from auspost.com.au
-                          →  POST localhost:8765 (DemoProgram)
-                          →  POST localhost:8080 (gateway)
-                          →  aphasia panel drawn on the webpage
+Click Simplify        →  content.js reads document.body.innerHTML
+                          →  background.js POST localhost:8080/simplify
+                          →  nginx → FastAPI
+                          →  content.js replaces document.body.innerHTML
 ```
 
-Pin the extension, refresh AusPost, open the popup, click **Simplify**, then look at the **page overlay**, not only the tiny popup.
+Pin the extension, refresh AusPost, open the popup, click **Simplify**, then look at the **page**, not only the tiny popup.

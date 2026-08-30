@@ -91,12 +91,6 @@ Host port `8000` is not published in this mode.
 
 ## A1. Open a terminal in the repository root
 
-Open PowerShell in:
-
-~~~text
-d:\KHANG\UQ\SEM 2- 2026\Studio\sourcecode
-~~~
-
 The terminal must be in the folder containing `docker-compose.yaml`.
 
 ## A2. Start the backend and Nginx gateway
@@ -147,7 +141,7 @@ The Manifest V3 extension works in both Microsoft Edge and Google Chrome.
 If the extension is already loaded, use the extension page's **Reload** button
 after changing extension code.
 
-## A5. Test on Australia Post
+## A5. Test on Australia Post (or any web page)
 
 1. Open [Australia Post](https://auspost.com.au).
 2. Refresh the page once after loading or reloading the extension. This allows
@@ -277,7 +271,7 @@ Expected result:
 If it is already loaded, reload it from the extensions page after changing its
 code.
 
-## B8. Test on Australia Post
+## B8. Test on Australia Post (or any webpage)
 
 1. Open [Australia Post](https://auspost.com.au).
 2. Refresh the website once so `content.js` is injected.

@@ -55,7 +55,22 @@ Your repository is part of your project evidence. It should show regular progres
 
 ---
 
-## How to run the extension and check results
+## README Index
+### Project Overview
+* [Main Project README](./README.md)
+* [Source Code Overview](./src/README.md)
+### Project Documentation
+* [Documentation Overview](./docs/README.md)
+* [Architecture Decisions](./docs/decisions/README.md)
+* [Project Risks](./docs/risks/README.md)
+* [External Resources](./docs/external-resources/README.md)
+### Backend
+* [Backend Documentation](./src/backend/README.md)
+### Frontend
+* [Frontend Documentation](./src/frontend/README.md)
+* [Chrome Extension Documentation](./src/frontend/ChromeExtension/README.md)
+
+---
 
 # Run and Test the Aphasia Helper Extension
 

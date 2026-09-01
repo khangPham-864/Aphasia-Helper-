@@ -14,9 +14,9 @@ document.getElementById("simplifyBtn").addEventListener("click", async () => {
       // A common cause here: the tab was already open before you loaded/reloaded
       // the extension, so the content script was never injected into it — open
       // a fresh tab or refresh the page and try again.
-      resultEl.textContent = "Error — check the page's own console (F12 on the page, not the popup).";
+      resultEl.textContent = "Error check the page's own console.";
       return;
     }
-    resultEl.textContent = "Done — page updated.";
+    resultEl.textContent = "Done page updated.";
   });
 });

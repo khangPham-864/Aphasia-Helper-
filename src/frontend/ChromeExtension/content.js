@@ -10,22 +10,54 @@
 // content only, skip nav/ads) is what actually fixes that; treat this as a
 // working end-to-end path to build on, not the final version.
 
+let simplifyInFlight = false;
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type !== "RUN_SIMPLIFY") return;
+  if (message.type === "GET_STATUS") {
+    sendResponse({
+      ok: true,
+      processing: simplifyInFlight,
+      simplified: document.documentElement.dataset.sidSimplified === "1",
+      canRestore: Boolean(document.documentElement.dataset.sidOriginalBody),
+    });
+    return;
+  }
 
-  const original = document.body.innerHTML;
-
-  chrome.runtime.sendMessage({ type: "SIMPLIFY_TEXT", text: original }, (response) => {
-    if (chrome.runtime.lastError || !response || !response.simplified) {
-      console.error("Say It Differently: simplify failed", chrome.runtime.lastError);
+  if (message.type === "RESTORE_ORIGINAL") {
+    const original = document.documentElement.dataset.sidOriginalBody;
+    if (!original) {
       sendResponse({ ok: false });
       return;
     }
 
-    // Stash the original in case you want an "undo" button later — replacing
-    // body.innerHTML wholesale also removes any JS event listeners the
-    // original page had attached, which is expected but worth knowing.
+    document.body.innerHTML = original;
+    delete document.documentElement.dataset.sidOriginalBody;
+    delete document.documentElement.dataset.sidSimplified;
+    sendResponse({ ok: true });
+    return;
+  }
+
+  if (message.type !== "RUN_SIMPLIFY") return;
+
+  if (simplifyInFlight) {
+    sendResponse({ ok: false });
+    return true;
+  }
+
+  simplifyInFlight = true;
+  const original = document.body.innerHTML;
+
+  chrome.runtime.sendMessage({ type: "SIMPLIFY_TEXT", text: original }, (response) => {
+    simplifyInFlight = false;
+
+    if (chrome.runtime.lastError || !response || !response.simplified) {
+      sendResponse({ ok: false });
+      return;
+    }
+
+    // One-level undo for the current tab only. Not chrome.storage; not a stack.
     document.documentElement.dataset.sidOriginalBody = original;
+    document.documentElement.dataset.sidSimplified = "1";
     document.body.innerHTML = response.simplified;
     sendResponse({ ok: true });
   });

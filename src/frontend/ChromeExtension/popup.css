@@ -1,0 +1,152 @@
+:root {
+  --bg: #f7f5f1;
+  --text: #1a1f2e;
+  --muted: #3d4558;
+  --primary-bg: #1a1f2e;
+  --primary-text: #f7f5f1;
+  --secondary-bg: #ffffff;
+  --secondary-border: #1a1f2e;
+  --focus: #0b57d0;
+  --spinner: #1a1f2e;
+  --gap: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  width: 340px;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+}
+
+#iconArea {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.status-icon {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  display: block;
+}
+
+.status-icon[hidden],
+.status-spinner[hidden] {
+  display: none !important;
+}
+
+.status-spinner {
+  width: 48px;
+  height: 48px;
+  border: 5px solid #c5cad6;
+  border-top-color: var(--spinner);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-spinner {
+    animation: none;
+    border: 5px solid var(--spinner);
+    border-right-color: transparent;
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .status-spinner::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      var(--spinner) 0deg 20deg,
+      transparent 20deg 40deg
+    );
+    opacity: 0.85;
+  }
+}
+
+#title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+}
+
+#status {
+  min-height: 2.8em;
+  margin: 0 0 16px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1.25;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+#simplifyBtn {
+  margin-bottom: var(--gap);
+  color: var(--primary-text);
+  background: var(--primary-bg);
+  border: 2px solid var(--primary-bg);
+}
+
+#restoreBtn {
+  margin-bottom: 14px;
+  color: var(--text);
+  background: var(--secondary-bg);
+  border: 2px solid var(--secondary-border);
+}
+
+#pinHint {
+  margin: 0;
+  font-size: 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+#pinHint[hidden] {
+  display: none !important;
+}

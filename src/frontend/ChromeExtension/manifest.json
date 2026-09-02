@@ -1,11 +1,12 @@
 {
-  "name": "Aphasia Helper!",
-  "description": "Base Level Extension",
+  "name": "Aphasia Helper",
+  "description": "Make this page easier to read",
   "version": "1.0",
   "manifest_version": 3,
   "action": {
     "default_popup": "hello.html",
-    "default_icon": "icon.png"
+    "default_title": "Make this page easier to read",
+    "default_icon": "icons/document-sparkle.png"
   },
   "host_permissions": [
     "http://127.0.0.1:8080/*",

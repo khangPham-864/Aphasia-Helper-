@@ -133,6 +133,40 @@ button:focus-visible {
   border: 2px solid var(--primary-bg);
 }
 
+#keepSimpleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: var(--gap);
+  min-height: 44px;
+}
+
+#keepSimpleLabel {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+#keepSimpleToggle {
+  flex: 0 0 auto;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--secondary-bg);
+  border: 2px solid var(--secondary-border);
+}
+
+#keepSimpleToggle[aria-checked="true"] {
+  color: var(--primary-text);
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
+}
+
 #restoreBtn {
   margin-bottom: 14px;
   color: var(--text);

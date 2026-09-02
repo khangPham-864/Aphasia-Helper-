@@ -12,6 +12,57 @@
 
 let simplifyInFlight = false;
 
+function isUnsupportedProtocol() {
+  const protocol = location.protocol;
+  return (
+    protocol === "chrome:" ||
+    protocol === "edge:" ||
+    protocol === "about:" ||
+    protocol === "moz-extension:"
+  );
+}
+
+function runSimplifyWork(sendResponse) {
+  if (simplifyInFlight) {
+    if (sendResponse) sendResponse({ ok: false });
+    return;
+  }
+
+  simplifyInFlight = true;
+  // Keep the first original for restore if the user simplifies again.
+  const stashOriginal =
+    document.documentElement.dataset.sidOriginalBody || document.body.innerHTML;
+  const textToSend = document.body.innerHTML;
+
+  chrome.runtime.sendMessage({ type: "SIMPLIFY_TEXT", text: textToSend }, (response) => {
+    simplifyInFlight = false;
+
+    if (chrome.runtime.lastError || !response || !response.simplified) {
+      if (sendResponse) sendResponse({ ok: false });
+      return;
+    }
+
+    // One-level undo for the current tab only. Not chrome.storage; not a stack.
+    document.documentElement.dataset.sidOriginalBody = stashOriginal;
+    document.documentElement.dataset.sidSimplified = "1";
+    document.body.innerHTML = response.simplified;
+    if (sendResponse) sendResponse({ ok: true });
+  });
+}
+
+function maybeAutoSimplify() {
+  if (isUnsupportedProtocol()) return;
+  if (document.documentElement.dataset.sidSimplified === "1") return;
+  if (simplifyInFlight) return;
+
+  chrome.storage.local.get("keepPagesSimple", (result) => {
+    if (chrome.runtime.lastError || result.keepPagesSimple !== true) {
+      return;
+    }
+    runSimplifyWork(null);
+  });
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "GET_STATUS") {
     sendResponse({
@@ -39,28 +90,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type !== "RUN_SIMPLIFY") return;
 
-  if (simplifyInFlight) {
-    sendResponse({ ok: false });
-    return true;
-  }
-
-  simplifyInFlight = true;
-  const original = document.body.innerHTML;
-
-  chrome.runtime.sendMessage({ type: "SIMPLIFY_TEXT", text: original }, (response) => {
-    simplifyInFlight = false;
-
-    if (chrome.runtime.lastError || !response || !response.simplified) {
-      sendResponse({ ok: false });
-      return;
-    }
-
-    // One-level undo for the current tab only. Not chrome.storage; not a stack.
-    document.documentElement.dataset.sidOriginalBody = original;
-    document.documentElement.dataset.sidSimplified = "1";
-    document.body.innerHTML = response.simplified;
-    sendResponse({ ok: true });
-  });
-
+  runSimplifyWork(sendResponse);
   return true; // keep the message channel open for the async response
 });
+
+maybeAutoSimplify();

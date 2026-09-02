@@ -8,6 +8,8 @@ const iconError = document.getElementById("iconError");
 const statusEl = document.getElementById("status");
 const simplifyBtn = document.getElementById("simplifyBtn");
 const restoreBtn = document.getElementById("restoreBtn");
+const keepSimpleToggle = document.getElementById("keepSimpleToggle");
+const keepSimpleValue = document.getElementById("keepSimpleValue");
 const pinHint = document.getElementById("pinHint");
 
 const LABEL_MAIN = "Make this page easier";
@@ -15,7 +17,11 @@ const LABEL_RETRY = "Try again";
 const STATUS_READY = "Ready";
 const STATUS_PROCESSING = "Processing...";
 const STATUS_DONE = "DONE!";
-const STATUS_ERROR = "We couldn't simplify this page. Try again.";
+const STATUS_ERROR = "We couldn’t simplify this page. Try again.";
+const STORAGE_KEY = "keepPagesSimple";
+
+let keepPagesSimple = false;
+let currentState = "ready";
 
 function showOnlyIcon(visible) {
   iconReady.hidden = visible !== "ready";
@@ -24,13 +30,22 @@ function showOnlyIcon(visible) {
   iconError.hidden = visible !== "error";
 }
 
+function renderKeepSimpleToggle() {
+  keepSimpleToggle.setAttribute("aria-checked", keepPagesSimple ? "true" : "false");
+  keepSimpleValue.textContent = keepPagesSimple ? "On" : "Off";
+  keepSimpleToggle.disabled = currentState === "processing";
+}
+
 function setState(state, { canRestore = false } = {}) {
+  currentState = state;
+
   if (state === "ready") {
     showOnlyIcon("ready");
     statusEl.textContent = STATUS_READY;
     simplifyBtn.textContent = LABEL_MAIN;
     simplifyBtn.disabled = false;
     restoreBtn.disabled = !canRestore;
+    renderKeepSimpleToggle();
     return;
   }
 
@@ -40,6 +55,7 @@ function setState(state, { canRestore = false } = {}) {
     simplifyBtn.textContent = LABEL_MAIN;
     simplifyBtn.disabled = true;
     restoreBtn.disabled = true;
+    renderKeepSimpleToggle();
     return;
   }
 
@@ -49,6 +65,7 @@ function setState(state, { canRestore = false } = {}) {
     simplifyBtn.textContent = LABEL_MAIN;
     simplifyBtn.disabled = false;
     restoreBtn.disabled = false;
+    renderKeepSimpleToggle();
     return;
   }
 
@@ -58,6 +75,7 @@ function setState(state, { canRestore = false } = {}) {
     simplifyBtn.textContent = LABEL_RETRY;
     simplifyBtn.disabled = false;
     restoreBtn.disabled = !canRestore;
+    renderKeepSimpleToggle();
   }
 }
 
@@ -76,6 +94,22 @@ function sendToTab(tabId, message) {
       resolve(response || null);
     });
   });
+}
+
+async function loadKeepPagesSimple() {
+  try {
+    const result = await chrome.storage.local.get(STORAGE_KEY);
+    keepPagesSimple = result[STORAGE_KEY] === true;
+  } catch (_err) {
+    keepPagesSimple = false;
+  }
+  renderKeepSimpleToggle();
+}
+
+async function setKeepPagesSimple(nextValue) {
+  keepPagesSimple = nextValue === true;
+  renderKeepSimpleToggle();
+  await chrome.storage.local.set({ [STORAGE_KEY]: keepPagesSimple });
 }
 
 async function runSimplify() {
@@ -111,6 +145,7 @@ async function runRestore() {
     return;
   }
 
+  // Restore must not change keepPagesSimple.
   setState("ready");
 }
 
@@ -163,6 +198,22 @@ restoreBtn.addEventListener("click", () => {
   runRestore();
 });
 
+keepSimpleToggle.addEventListener("click", async () => {
+  if (currentState === "processing" || keepSimpleToggle.disabled) {
+    return;
+  }
+
+  const nextValue = !keepPagesSimple;
+  await setKeepPagesSimple(nextValue);
+
+  // Turning On on an already-open tab: one manual RUN_SIMPLIFY via the same message.
+  if (nextValue) {
+    await runSimplify();
+  }
+});
+
 setState("ready");
-syncFromTab();
-updatePinHint();
+loadKeepPagesSimple().then(() => {
+  syncFromTab();
+  updatePinHint();
+});

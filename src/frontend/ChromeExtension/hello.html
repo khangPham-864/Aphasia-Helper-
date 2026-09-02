@@ -41,16 +41,20 @@
     <button id="simplifyBtn" type="button">Make this page easier</button>
 
     <div id="keepSimpleRow">
-      <span id="keepSimpleLabel">Keep pages simple</span>
-      <button
-        id="keepSimpleToggle"
-        type="button"
-        role="switch"
-        aria-checked="false"
-        aria-labelledby="keepSimpleLabel"
-      >
+      <span id="keepSimpleLabel">Auto simplify</span>
+
+      <div id="keepSimpleControl">
         <span id="keepSimpleValue">Off</span>
-      </button>
+        <button
+          id="keepSimpleToggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-labelledby="keepSimpleLabel keepSimpleValue"
+        >
+          <span class="toggleThumb" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
 
     <button id="restoreBtn" type="button" disabled>Show original page</button>

@@ -1,0 +1,1 @@
+The Aphasia Helper popup has three stages: Ready, Processing, and Done. Users can simplify the current webpage, enable automatic simplification, and restore the original page after processing is complete. Buttons and controls are disabled during processing to prevent duplicate actions.

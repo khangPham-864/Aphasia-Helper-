@@ -8,6 +8,9 @@ const iconError = document.getElementById("iconError");
 const statusEl = document.getElementById("status");
 const simplifyBtn = document.getElementById("simplifyBtn");
 const pinHint = document.getElementById("pinHint");
+const levelSlider = document.getElementById("levelSlider");
+const autoSimplifyToggle = document.getElementById("autoSimplifyToggle");
+const autoSimplifyValue = document.getElementById("autoSimplifyValue");
 
 const LABEL_MAIN = "Make easy";
 const LABEL_RESTORE = "Show original";
@@ -18,12 +21,39 @@ const STATUS_DONE = "DONE!";
 const STATUS_ERROR = "We couldn’t simplify this page. Try again.";
 
 let currentState = "ready";
+let autoSimplify = false;
+let simplifyLevel = 2;
+let processingWatchGen = 0;
+
+function clampLevel(value) {
+  const n = Number(value);
+  if (n === 1 || n === 2 || n === 3) return n;
+  return 2;
+}
 
 function showOnlyIcon(visible) {
   iconReady.hidden = visible !== "ready";
   iconSpinner.hidden = visible !== "spinner";
   iconDone.hidden = visible !== "done";
   iconError.hidden = visible !== "error";
+}
+
+function setPrefsDisabled(disabled) {
+  if (levelSlider) levelSlider.disabled = disabled;
+  if (autoSimplifyToggle) autoSimplifyToggle.disabled = disabled;
+}
+
+function renderAutoSimplify() {
+  if (autoSimplifyValue) {
+    autoSimplifyValue.textContent = autoSimplify ? "On" : "Off";
+  }
+  if (autoSimplifyToggle) {
+    autoSimplifyToggle.setAttribute("aria-checked", autoSimplify ? "true" : "false");
+  }
+}
+
+function renderLevel() {
+  if (levelSlider) levelSlider.value = String(simplifyLevel);
 }
 
 function setState(state) {
@@ -35,6 +65,7 @@ function setState(state) {
     simplifyBtn.textContent = LABEL_MAIN;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
+    setPrefsDisabled(false);
     return;
   }
 
@@ -44,6 +75,7 @@ function setState(state) {
     simplifyBtn.textContent = LABEL_MAIN;
     simplifyBtn.disabled = true;
     simplifyBtn.dataset.mode = "simplify";
+    setPrefsDisabled(true);
     return;
   }
 
@@ -53,6 +85,7 @@ function setState(state) {
     simplifyBtn.textContent = LABEL_RESTORE;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "restore";
+    setPrefsDisabled(false);
     return;
   }
 
@@ -62,6 +95,7 @@ function setState(state) {
     simplifyBtn.textContent = LABEL_RETRY;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
+    setPrefsDisabled(false);
   }
 }
 
@@ -82,6 +116,79 @@ function sendToTab(tabId, message) {
   });
 }
 
+async function loadPrefs() {
+  if (!chrome.storage || !chrome.storage.local) {
+    renderAutoSimplify();
+    renderLevel();
+    return;
+  }
+
+  const stored = await chrome.storage.local.get({
+    autoSimplify: false,
+    simplifyLevel: 2,
+  });
+  autoSimplify = Boolean(stored.autoSimplify);
+  simplifyLevel = clampLevel(stored.simplifyLevel);
+  renderAutoSimplify();
+  renderLevel();
+}
+
+async function saveAutoSimplify(value) {
+  autoSimplify = Boolean(value);
+  renderAutoSimplify();
+  if (!chrome.storage || !chrome.storage.local) return;
+  await chrome.storage.local.set({ autoSimplify });
+}
+
+async function saveSimplifyLevel(value) {
+  simplifyLevel = clampLevel(value);
+  renderLevel();
+  if (!chrome.storage || !chrome.storage.local) return;
+  await chrome.storage.local.set({ simplifyLevel });
+}
+
+async function watchProcessing() {
+  const gen = ++processingWatchGen;
+
+  async function tick() {
+    if (gen !== processingWatchGen || currentState !== "processing") return;
+
+    const tab = await getActiveTab();
+    if (gen !== processingWatchGen || currentState !== "processing") return;
+    if (!tab || tab.id == null) {
+      setState("error");
+      return;
+    }
+
+    const status = await sendToTab(tab.id, { type: "GET_STATUS" });
+    if (gen !== processingWatchGen || currentState !== "processing") return;
+
+    if (!status || !status.ok) {
+      setState("error");
+      return;
+    }
+
+    if (status.processing || status.retrying) {
+      setTimeout(tick, 400);
+      return;
+    }
+
+    if (status.simplified || status.canRestore) {
+      setState("completed");
+      return;
+    }
+
+    if (status.failed) {
+      setState("error");
+      return;
+    }
+
+    setState("error");
+  }
+
+  tick();
+}
+
 async function runSimplify() {
   setState("processing");
 
@@ -92,17 +199,26 @@ async function runSimplify() {
   }
 
   const response = await sendToTab(tab.id, { type: "RUN_SIMPLIFY" });
-  if (!response || !response.ok) {
-    const status = await sendToTab(tab.id, { type: "GET_STATUS" });
-    if (status && (status.simplified || status.canRestore)) {
-      setState("completed");
-      return;
-    }
-    setState("error");
+  if (response && response.ok) {
+    setState("completed");
     return;
   }
 
-  setState("completed");
+  if (response && (response.reason === "busy" || response.reason === "stale")) {
+    watchProcessing();
+    return;
+  }
+
+  const status = await sendToTab(tab.id, { type: "GET_STATUS" });
+  if (status && (status.simplified || status.canRestore)) {
+    setState("completed");
+    return;
+  }
+  if (status && (status.processing || status.retrying)) {
+    watchProcessing();
+    return;
+  }
+  setState("error");
 }
 
 async function runRestore() {
@@ -132,13 +248,19 @@ async function syncFromTab() {
     return;
   }
 
-  if (status.processing) {
+  if (status.processing || status.retrying) {
     setState("processing");
+    watchProcessing();
     return;
   }
 
   if (status.simplified || status.canRestore) {
     setState("completed");
+    return;
+  }
+
+  if (status.failed) {
+    setState("error");
     return;
   }
 
@@ -169,6 +291,34 @@ simplifyBtn.addEventListener("click", () => {
   runSimplify();
 });
 
+if (autoSimplifyToggle) {
+  autoSimplifyToggle.addEventListener("click", async () => {
+    if (currentState === "processing" || autoSimplifyToggle.disabled) return;
+    const next = !autoSimplify;
+    await saveAutoSimplify(next);
+    if (next) {
+      runSimplify();
+    }
+  });
+}
+
+if (levelSlider) {
+  levelSlider.addEventListener("input", () => {
+    if (currentState === "processing" || levelSlider.disabled) return;
+    saveSimplifyLevel(levelSlider.value);
+  });
+
+  levelSlider.addEventListener("change", () => {
+    if (currentState === "processing" || levelSlider.disabled) return;
+    saveSimplifyLevel(levelSlider.value);
+    if (autoSimplify && currentState === "completed") {
+      runSimplify();
+    }
+  });
+}
+
 setState("ready");
-syncFromTab();
+loadPrefs().then(() => {
+  syncFromTab();
+});
 updatePinHint();

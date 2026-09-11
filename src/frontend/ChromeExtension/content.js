@@ -12,16 +12,6 @@
 
 let simplifyInFlight = false;
 
-function isUnsupportedProtocol() {
-  const protocol = location.protocol;
-  return (
-    protocol === "chrome:" ||
-    protocol === "edge:" ||
-    protocol === "about:" ||
-    protocol === "moz-extension:"
-  );
-}
-
 function runSimplifyWork(sendResponse) {
   if (simplifyInFlight) {
     if (sendResponse) sendResponse({ ok: false });
@@ -47,19 +37,6 @@ function runSimplifyWork(sendResponse) {
     document.documentElement.dataset.sidSimplified = "1";
     document.body.innerHTML = response.simplified;
     if (sendResponse) sendResponse({ ok: true });
-  });
-}
-
-function maybeAutoSimplify() {
-  if (isUnsupportedProtocol()) return;
-  if (document.documentElement.dataset.sidSimplified === "1") return;
-  if (simplifyInFlight) return;
-
-  chrome.storage.local.get("keepPagesSimple", (result) => {
-    if (chrome.runtime.lastError || result.keepPagesSimple !== true) {
-      return;
-    }
-    runSimplifyWork(null);
   });
 }
 
@@ -94,4 +71,3 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true; // keep the message channel open for the async response
 });
 
-maybeAutoSimplify();

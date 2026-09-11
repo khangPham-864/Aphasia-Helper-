@@ -8,6 +8,7 @@ src/backend/.env
 .env.local
 *.key
 *.pem
+run
 
 # Build outputs
 dist/

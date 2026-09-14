@@ -1,22 +1,324 @@
+// Popup UI only. Never fetch the gateway. Sends messages to the content script
+// on the active tab for simplify / restore / status.
 
-// The popup can't touch the page's DOM directly (it's a separate, isolated
-// page) — it just tells the content script already running in the active
-// tab to do the work, then reports back whether that succeeded.
+const iconReady = document.getElementById("iconReady");
+const iconSpinner = document.getElementById("iconSpinner");
+const iconDone = document.getElementById("iconDone");
+const iconError = document.getElementById("iconError");
+const statusEl = document.getElementById("status");
+const simplifyBtn = document.getElementById("simplifyBtn");
+const pinHint = document.getElementById("pinHint");
+const levelSlider = document.getElementById("levelSlider");
+const autoSimplifyToggle = document.getElementById("autoSimplifyToggle");
+const autoSimplifyValue = document.getElementById("autoSimplifyValue");
 
-document.getElementById("simplifyBtn").addEventListener("click", async () => {
-  const resultEl = document.getElementById("result");
-  resultEl.textContent = "Working on it...";
+const LABEL_MAIN = "Make easy";
+const LABEL_RESTORE = "Show original";
+const LABEL_RETRY = "Try again";
+const STATUS_READY = "Ready";
+const STATUS_PROCESSING = "Processing...";
+const STATUS_DONE = "DONE!";
+const STATUS_ERROR = "We couldn’t simplify this page. Try again.";
 
+let currentState = "ready";
+let autoSimplify = false;
+let simplifyLevel = 2;
+let processingWatchGen = 0;
+
+function clampLevel(value) {
+  const n = Number(value);
+  if (n === 1 || n === 2 || n === 3) return n;
+  return 2;
+}
+
+function showOnlyIcon(visible) {
+  iconReady.hidden = visible !== "ready";
+  iconSpinner.hidden = visible !== "spinner";
+  iconDone.hidden = visible !== "done";
+  iconError.hidden = visible !== "error";
+}
+
+function setPrefsDisabled(disabled) {
+  if (levelSlider) levelSlider.disabled = disabled;
+  if (autoSimplifyToggle) autoSimplifyToggle.disabled = disabled;
+}
+
+function renderAutoSimplify() {
+  if (autoSimplifyValue) {
+    autoSimplifyValue.textContent = autoSimplify ? "On" : "Off";
+  }
+  if (autoSimplifyToggle) {
+    autoSimplifyToggle.setAttribute("aria-checked", autoSimplify ? "true" : "false");
+  }
+}
+
+function renderLevel() {
+  if (levelSlider) levelSlider.value = String(simplifyLevel);
+}
+
+function setState(state) {
+  currentState = state;
+
+  if (state === "ready") {
+    showOnlyIcon("ready");
+    statusEl.textContent = STATUS_READY;
+    simplifyBtn.textContent = LABEL_MAIN;
+    simplifyBtn.disabled = false;
+    simplifyBtn.dataset.mode = "simplify";
+    setPrefsDisabled(false);
+    return;
+  }
+
+  if (state === "processing") {
+    showOnlyIcon("spinner");
+    statusEl.textContent = STATUS_PROCESSING;
+    simplifyBtn.textContent = LABEL_MAIN;
+    simplifyBtn.disabled = true;
+    simplifyBtn.dataset.mode = "simplify";
+    setPrefsDisabled(true);
+    return;
+  }
+
+  if (state === "completed") {
+    showOnlyIcon("done");
+    statusEl.textContent = STATUS_DONE;
+    simplifyBtn.textContent = LABEL_RESTORE;
+    simplifyBtn.disabled = false;
+    simplifyBtn.dataset.mode = "restore";
+    setPrefsDisabled(false);
+    return;
+  }
+
+  if (state === "error") {
+    showOnlyIcon("error");
+    statusEl.textContent = STATUS_ERROR;
+    simplifyBtn.textContent = LABEL_RETRY;
+    simplifyBtn.disabled = false;
+    simplifyBtn.dataset.mode = "simplify";
+    setPrefsDisabled(false);
+  }
+}
+
+async function getActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
 
-  chrome.tabs.sendMessage(tab.id, { type: "RUN_SIMPLIFY" }, (response) => {
-    if (chrome.runtime.lastError || !response || !response.ok) {
-      // A common cause here: the tab was already open before you loaded/reloaded
-      // the extension, so the content script was never injected into it — open
-      // a fresh tab or refresh the page and try again.
-      resultEl.textContent = "Error check the page's own console.";
+function sendToTab(tabId, message) {
+  return new Promise((resolve) => {
+    chrome.tabs.sendMessage(tabId, message, (response) => {
+      if (chrome.runtime.lastError) {
+        resolve(null);
+        return;
+      }
+      resolve(response || null);
+    });
+  });
+}
+
+async function loadPrefs() {
+  if (!chrome.storage || !chrome.storage.local) {
+    renderAutoSimplify();
+    renderLevel();
+    return;
+  }
+
+  const stored = await chrome.storage.local.get({
+    autoSimplify: false,
+    simplifyLevel: 2,
+  });
+  autoSimplify = Boolean(stored.autoSimplify);
+  simplifyLevel = clampLevel(stored.simplifyLevel);
+  renderAutoSimplify();
+  renderLevel();
+}
+
+async function saveAutoSimplify(value) {
+  autoSimplify = Boolean(value);
+  renderAutoSimplify();
+  if (!chrome.storage || !chrome.storage.local) return;
+  await chrome.storage.local.set({ autoSimplify });
+}
+
+async function saveSimplifyLevel(value) {
+  simplifyLevel = clampLevel(value);
+  renderLevel();
+  if (!chrome.storage || !chrome.storage.local) return;
+  await chrome.storage.local.set({ simplifyLevel });
+}
+
+async function watchProcessing() {
+  const gen = ++processingWatchGen;
+
+  async function tick() {
+    if (gen !== processingWatchGen || currentState !== "processing") return;
+
+    const tab = await getActiveTab();
+    if (gen !== processingWatchGen || currentState !== "processing") return;
+    if (!tab || tab.id == null) {
+      setState("error");
       return;
     }
-    resultEl.textContent = "Done page updated.";
-  });
+
+    const status = await sendToTab(tab.id, { type: "GET_STATUS" });
+    if (gen !== processingWatchGen || currentState !== "processing") return;
+
+    if (!status || !status.ok) {
+      setState("error");
+      return;
+    }
+
+    if (status.processing || status.retrying) {
+      setTimeout(tick, 400);
+      return;
+    }
+
+    if (status.simplified || status.canRestore) {
+      setState("completed");
+      return;
+    }
+
+    if (status.failed) {
+      setState("error");
+      return;
+    }
+
+    setState("error");
+  }
+
+  tick();
+}
+
+async function runSimplify() {
+  setState("processing");
+
+  const tab = await getActiveTab();
+  if (!tab || tab.id == null) {
+    setState("error");
+    return;
+  }
+
+  const response = await sendToTab(tab.id, { type: "RUN_SIMPLIFY" });
+  if (response && response.ok) {
+    setState("completed");
+    return;
+  }
+
+  if (response && (response.reason === "busy" || response.reason === "stale")) {
+    watchProcessing();
+    return;
+  }
+
+  const status = await sendToTab(tab.id, { type: "GET_STATUS" });
+  if (status && (status.simplified || status.canRestore)) {
+    setState("completed");
+    return;
+  }
+  if (status && (status.processing || status.retrying)) {
+    watchProcessing();
+    return;
+  }
+  setState("error");
+}
+
+async function runRestore() {
+  const tab = await getActiveTab();
+  if (!tab || tab.id == null) {
+    return;
+  }
+
+  const response = await sendToTab(tab.id, { type: "RESTORE_ORIGINAL" });
+  if (!response || !response.ok) {
+    return;
+  }
+
+  setState("ready");
+}
+
+async function syncFromTab() {
+  const tab = await getActiveTab();
+  if (!tab || tab.id == null) {
+    setState("ready");
+    return;
+  }
+
+  const status = await sendToTab(tab.id, { type: "GET_STATUS" });
+  if (!status || !status.ok) {
+    setState("ready");
+    return;
+  }
+
+  if (status.processing || status.retrying) {
+    setState("processing");
+    watchProcessing();
+    return;
+  }
+
+  if (status.simplified || status.canRestore) {
+    setState("completed");
+    return;
+  }
+
+  if (status.failed) {
+    setState("error");
+    return;
+  }
+
+  setState("ready");
+}
+
+async function updatePinHint() {
+  pinHint.hidden = true;
+  try {
+    if (!chrome.action || typeof chrome.action.getUserSettings !== "function") {
+      return;
+    }
+    const settings = await chrome.action.getUserSettings();
+    if (!settings.isOnToolbar) {
+      pinHint.hidden = false;
+    }
+  } catch (_err) {
+    pinHint.hidden = true;
+  }
+}
+
+simplifyBtn.addEventListener("click", () => {
+  if (currentState === "processing" || simplifyBtn.disabled) return;
+  if (currentState === "completed") {
+    runRestore();
+    return;
+  }
+  runSimplify();
 });
+
+if (autoSimplifyToggle) {
+  autoSimplifyToggle.addEventListener("click", async () => {
+    if (currentState === "processing" || autoSimplifyToggle.disabled) return;
+    const next = !autoSimplify;
+    await saveAutoSimplify(next);
+    if (next) {
+      runSimplify();
+    }
+  });
+}
+
+if (levelSlider) {
+  levelSlider.addEventListener("input", () => {
+    if (currentState === "processing" || levelSlider.disabled) return;
+    saveSimplifyLevel(levelSlider.value);
+  });
+
+  levelSlider.addEventListener("change", () => {
+    if (currentState === "processing" || levelSlider.disabled) return;
+    saveSimplifyLevel(levelSlider.value);
+    if (autoSimplify && currentState === "completed") {
+      runSimplify();
+    }
+  });
+}
+
+setState("ready");
+loadPrefs().then(() => {
+  syncFromTab();
+});
+updatePinHint();

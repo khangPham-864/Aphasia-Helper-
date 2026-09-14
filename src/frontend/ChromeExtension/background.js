@@ -2,7 +2,7 @@
 // Makes the actual request to the Python backend. Runs here — not in the
 // content script — because the service worker isn't bound by the page's
 // CORS/CSP rules, as long as the target origin is in manifest.json's
-// host_permissions.
+// host_permissions. Also notifies content.js on History API URL changes.
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type !== "SIMPLIFY_TEXT") return;
@@ -20,4 +20,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
 
   return true; // required: keeps the message channel open for the async response
+});
+
+// Same-document URL changes (history.pushState / replaceState). The content
+// script is not re-injected, so tell it to re-check Auto-Simplify / cache.
+chrome.webNavigation.onHistoryStateUpdated.addListener((details) => {
+  if (details.frameId !== 0) return;
+  chrome.tabs.sendMessage(details.tabId, { type: "PAGE_CHANGED" }, () => {
+    void chrome.runtime.lastError;
+  });
 });

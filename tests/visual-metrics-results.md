@@ -1,3 +1,4 @@
+> **Round 1 Baseline:** The results in this document were generated from screenshots of outputs produced using the original tiered simplification prompts before the current prompt refinement. They are retained as baseline visual-analysis evidence and should not be overwritten. Visual-analysis results for outputs generated using the refined prompts should be recorded separately as Round 2 evidence for comparison.
 # Visual Metrics Results
 
 ## Purpose

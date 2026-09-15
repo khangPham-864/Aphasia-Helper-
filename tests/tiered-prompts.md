@@ -23,6 +23,10 @@ Every simplification tier must:
 - use clear and direct language
 - preserve essential webpage content
 - maintain important webpage functionality where possible
+- keep related information clearly grouped and preserve meaningful information relationships
+- use a clear and consistent information order and layout
+- preserve meaningful images that support understanding
+- make critical information and important actions easy to find
 - return only the transformed HTML
 - provide no commentary, explanation, Markdown code fence, or preamble outside the HTML
 
@@ -56,16 +60,22 @@ Language requirements:
 - Avoid ambiguous pronouns. Name the relevant person, object, organisation, or action when this improves clarity.
 - If an unfamiliar term is essential, retain it and provide a short plain-language explanation.
 - Break dense information into smaller and clearer units.
+- Aim for approximately Year 5 readability where practical, without removing or changing essential information.
 
 Presentation requirements:
 
-- Clearly separate different ideas or information groups.
-- Use a simple and consistent information hierarchy.
-- Make important information and actions easy to identify.
+- Clearly separate different ideas into distinct sections, cards, or information groups where appropriate.
+- Keep related headings, text, links, and visual content clearly grouped.
+- Use a simple, meaningful, and consistent information sequence from the top to the bottom of the page.
+- Use a consistent layout for similar types of content.
+- Make critical information and important actions easy to find.
+- Where present, make important contact details, phone numbers, email addresses, opening hours, help options, and key links clearly visible.
 - Reduce unnecessary textual and visual clutter.
-- Preserve existing meaningful visual cues where they support understanding.
-- Do not introduce new icons, images, or visual symbols unless explicitly required by the source content or testing condition.
-- Preserve meaningful images where they are important to understanding the content.
+- Preserve meaningful images that support understanding.
+- Use meaningful and consistent icons with text where they improve recognition. Do not add decorative or ambiguous icons.
+- Do not rely only on underlining to identify important links where presentation can be safely improved.
+- Prefer clear sans-serif text styling, readable spacing, and strong text-background contrast where styling can be safely modified.
+- Preserve a clear and understandable layout when content reflows.
 
 Mandatory preservation requirements:
 
@@ -120,10 +130,14 @@ Language requirements:
 Presentation requirements:
 
 - Preserve the general structure of the original webpage when it is already clear.
-- Reorganise content moderately when this improves readability or information findability.
-- Keep related information clearly grouped.
-- Make important information and actions easy to identify.
+- Reorganise content moderately when this improves readability, consistency, or information findability.
+- Keep related headings, text, links, and visual content clearly grouped.
+- Maintain a clear and meaningful information sequence.
+- Make critical information and important actions easy to identify.
+- Make important contact details and key links easier to find when they are difficult to locate in the original page.
 - Preserve meaningful images where they support understanding.
+- Use meaningful and consistent icons with text where they clearly improve recognition, but avoid unnecessary decorative icons.
+- Improve inconsistent spacing, link presentation, or layout only when it creates a clear accessibility problem.
 
 Mandatory preservation requirements:
 
@@ -176,8 +190,11 @@ Presentation requirements:
 
 - Preserve the original webpage structure wherever possible.
 - Make structural changes only when the existing presentation creates a clear readability or accessibility problem.
-- Preserve existing information relationships.
+- Preserve existing information relationships and meaningful sequence.
+- Keep related information clearly grouped where possible.
 - Preserve meaningful images and visual elements.
+- Make critical information or important links easier to identify only when they are clearly difficult to find in the original page.
+- Avoid unnecessary changes to the original visual design.
 
 Mandatory preservation requirements:
 
@@ -253,6 +270,10 @@ The tiered prompts will be considered effective when:
 7. Unsupported factual information is not introduced.
 8. Important links remain preserved.
 9. Outputs remain usable as webpage HTML.
-10. Expert evaluation confirms that the differences between tiers are meaningful and relevant to the project's accessibility goals.
+10. Related information remains clearly grouped with a meaningful and consistent sequence.
+11. Critical information and important actions are easy to find.
+12. Meaningful images are preserved where they support understanding.
+13. Links and icons are presented in a clear and non-confusing way.
+14. Expert evaluation confirms that the differences between tiers are meaningful and relevant to the project's accessibility goals.
 
 If the three prompts repeatedly produce indistinguishable or incorrectly ordered outputs, the tier definitions and prompt instructions should be refined.

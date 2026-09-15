@@ -39,7 +39,7 @@ Evaluate whether important meaning and factual information are preserved after s
 
 ### 3.3 Visual and Structural Accessibility
 
-Evaluate whether the simplified webpage has a clearer and more accessible visual structure.
+Evaluate whether the simplified webpage uses clear information grouping, meaningful sequence, consistent layout, accessible links and visual cues, and makes critical information easy to find.
 
 ---
 
@@ -78,8 +78,10 @@ Visual and structural accessibility will be evaluated using:
 - selected pyaesthetics visual features
 - Visual Complexity
 - Layout Consistency
+- Information Grouping and Meaningful Sequence
 - Important Information Findability
-- Icon and Visual Cue Clarity
+- Meaningful Image Preservation
+- Link, Icon, and Visual Cue Clarity
 
 Automated visual measures will be interpreted together with structured and expert evaluation rather than treated as standalone indicators of aphasia accessibility.
 
@@ -147,6 +149,7 @@ Level 1 should:
 - avoid ambiguous pronouns where the intended person or object can be named directly
 - explain essential unfamiliar terms using short plain-language explanations
 - divide complex information into smaller and clearer units
+- aim for approximately Year 5 readability where practical without removing or changing essential information
 
 #### Structural Requirements
 
@@ -154,11 +157,14 @@ Level 1 may substantially reorganise presentation when this improves clarity.
 
 It should:
 
-- clearly separate different ideas or information groups
-- make important information easy to identify
-- use simple and consistent information hierarchy
+- clearly separate different ideas into sections, cards, or information groups where appropriate
+- keep related information clearly grouped
+- use a meaningful and consistent information sequence and layout
+- make critical information, important actions, contact details, and key links easy to find
 - reduce unnecessary visual or textual clutter
-- use meaningful visual cues only where they support understanding
+- preserve meaningful images that support understanding
+- use meaningful and consistent icons with text where they improve recognition
+- avoid relying only on underlining to identify important links where presentation can be safely improved
 
 #### Expected Result
 
@@ -648,6 +654,10 @@ All Level 1, Level 2, and Level 3 outputs must:
 - return usable HTML without additional model commentary
 - avoid serious structural or functional damage
 - preserve meaningful images where they are important to understanding the content
+- preserve clear information relationships and meaningful sequence
+- keep related information clearly grouped
+- make critical information and important actions reasonably easy to find
+- avoid misleading or inconsistent links, icons, or visual cues
 
 ### 10.2 Level-Specific Expectations
 

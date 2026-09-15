@@ -1,3 +1,4 @@
+> **Round 1 Baseline:** The results in this document were generated using the original tiered simplification prompts before the current prompt refinement. They are retained as baseline testing evidence and should not be overwritten. Results generated using the refined prompts should be recorded separately as Round 2 evidence for comparison.
 # Quantitative Testing Results
 
 ## 1. Purpose

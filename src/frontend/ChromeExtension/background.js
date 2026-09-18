@@ -259,13 +259,10 @@ chrome.webNavigation.onHistoryStateUpdated.addListener((details) => {
   });
 });
 
-<<<<<<< Updated upstream
 sweepExpired().catch((err) => {
   console.warn("Aphasia Helper: cache sweep failed", err);
 });
-=======
 
 chrome.sidePanel
   .setPanelBehavior({ openPanelOnActionClick: true })
   .catch((error) => console.error(error));
->>>>>>> Stashed changes

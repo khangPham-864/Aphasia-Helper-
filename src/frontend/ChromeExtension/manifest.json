@@ -11,24 +11,17 @@
     "default_path": "hello.html"
   },
   "host_permissions": [
-    "http://127.0.0.1:8000/*",
-    "http://localhost:8000/*"
+    "http://127.0.0.1:8080/*",
+    "http://localhost:8080/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "permissions": [
-<<<<<<< Updated upstream
-    "activeTab",
-    "scripting",
-    "storage",
-    "unlimitedStorage",
-=======
     "sidePanel",
     "activeTab", 
     "scripting", 
     "storage", 
->>>>>>> Stashed changes
     "webNavigation"
   ],
   "content_scripts": [

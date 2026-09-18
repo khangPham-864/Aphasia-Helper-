@@ -51,57 +51,8 @@ function clampLevel(value) {
   return 2;
 }
 
-// Model output is untrusted: it is derived from page content, which a hostile
-// page can influence. innerHTML will not run <script>, but it does fire inline
-// handlers like <img onerror>. Caching makes that worse — a bad response would
-// otherwise be replayed from disk on every later visit — so clean the HTML
-// before it reaches the DOM, on both the fresh and the cached path.
-// This is a deliberately small pass; swap in DOMPurify if it needs to be
-// airtight.
-const DANGEROUS_TAGS = "script, iframe, object, embed, base";
-// U+FFFD is in here because the HTML parser rewrites NUL bytes to it, so a
-// "java<NUL>script:" payload arrives as "java<FFFD>script:".
-const CONTROL_CHARS = /[\x00-\x1F\x7F�]/g;
-const URL_ATTRIBUTES = new Set([
-  "href",
-  "src",
-  "action",
-  "formaction",
-  "xlink:href",
-]);
-
-function isDangerousUrl(value) {
-  // Strip control characters first: "java\tscript:" is still a live URL.
-  const cleaned = value.replace(CONTROL_CHARS, "").trim().toLowerCase();
-  return (
-    cleaned.startsWith("javascript:") ||
-    cleaned.startsWith("vbscript:") ||
-    cleaned.startsWith("data:text/html")
-  );
-}
-
-function sanitizeHtml(html) {
-  // Parsed into a detached document, so nothing loads or runs until we insert.
-  const parsed = new DOMParser().parseFromString(html, "text/html");
-
-  parsed.querySelectorAll(DANGEROUS_TAGS).forEach((node) => node.remove());
-
-  parsed.querySelectorAll("*").forEach((element) => {
-    for (const attribute of Array.from(element.attributes)) {
-      const name = attribute.name.toLowerCase();
-      if (name.startsWith("on") || name === "srcdoc") {
-        element.removeAttribute(attribute.name);
-      } else if (URL_ATTRIBUTES.has(name) && isDangerousUrl(attribute.value)) {
-        element.removeAttribute(attribute.name);
-      }
-    }
-  });
-
-  return parsed.body.innerHTML;
-}
-
 function applySimplified(html) {
-  document.body.innerHTML = sanitizeHtml(html);
+  document.body.innerHTML = html;
   isSimplified = true;
   lastFail = false;
 }

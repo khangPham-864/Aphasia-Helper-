@@ -10,7 +10,7 @@ popup click or Auto-Simplify
       miss → POST http://localhost:8080/simplify
              → nginx → FastAPI POST /simplify
              → background.js saves the result to IndexedDB
-  → content.js sanitises the HTML and replaces document.body.innerHTML
+  → content.js replaces document.body.innerHTML with it, unmodified
 ```
 
 ## Structure
@@ -21,7 +21,7 @@ popup click or Auto-Simplify
 | `hello.html` | Popup shell (`default_popup`) |
 | `popup.css` | Popup layout |
 | `popup.js` | Status UI + click; never fetch |
-| `content.js` | Grab / sanitise / replace `document.body.innerHTML`; Auto-Simplify on load and on same-document navigation |
+| `content.js` | Grab / replace `document.body.innerHTML`; Auto-Simplify on load and on same-document navigation |
 | `background.js` | `fetch` to `http://localhost:8080/simplify`; IndexedDB page cache; `PAGE_CHANGED` on `onHistoryStateUpdated` |
 | `icons/document-sparkle.png` | Static toolbar icon |
 

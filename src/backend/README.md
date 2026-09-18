@@ -25,12 +25,12 @@ src/backend/
 │   └── config.py                # Reads .env: LLM_PROVIDER and GEMINI_*
 ├── llm/                         # Live provider layer used by /simplify
 │   ├── __init__.py              # Factory: get_llm_provider()
-│   ├── base.py                  # Protocol: async simplify(html) -> str
+│   ├── base.py                  # Protocol: async simplify(html, level=2) -> str
 │   ├── mock.py                  # Returns HTML unchanged
 │   └── gemini.py                # Google GenAI provider; uses prompts.py
-├── prompts.py                   # HTML_RULES and HTML_USER_PROMPT_TEMPLATE
+├── prompts.py                   # HTML_RULES_1 / _2 / _3, RULES_BY_LEVEL, HTML_USER_PROMPT_TEMPLATE
 ├── contracts/
-│   └── simplification.py        # { text } input -> { simplified } output
+│   └── simplification.py        # { text, level } input -> { simplified } output
 ├── services/
 │   └── simplification_service.py
 ├── api/
@@ -48,10 +48,11 @@ src/backend/
 | --- | --- | --- |
 | `GET` | `/` | Returns the same payload as the health endpoint |
 | `GET` | `/health` | Used by the Compose healthcheck; does not call an LLM |
-| `POST` | `/simplify` | Accepts `{ "text": "<html>" }` and returns `{ "simplified": "<html>" }` |
+| `POST` | `/simplify` | Accepts `{ "text": "<html>", "level": 1 \| 2 \| 3 }` and returns `{ "simplified": "<html>" }` |
 
 The request contract uses `extra="forbid"` and requires `text` to have a minimum
-length of one character. Failures return a non-200 response with
+length of one character. `level` is optional and defaults to `2`; values outside
+`1`–`3` fail validation. Failures return a non-200 response with
 `{ "detail": "..." }`. The API must never return HTTP 200 with an `[error]`
 string inside `simplified`.
 
@@ -72,7 +73,7 @@ string inside `simplified`.
 Extension popup click
   -> content.js reads document.body.innerHTML
   -> background.js sends POST http://localhost:8080/simplify
-       body: { "text": "<html...>" }
+       body: { "text": "<html...>", "level": 1|2|3 }
 
 Nginx gateway
   host port 8080 -> gateway container port 80
@@ -83,7 +84,7 @@ FastAPI backend
   -> Pydantic SimplifyRequest validation
   -> SimplificationService.simplify()
        -> require input text to be non-empty
-       -> provider.simplify(html)
+       -> provider.simplify(html, level)
        -> require provider output to be non-empty
   -> SimplifyResponse { "simplified": "<html>" }
      or HTTPException produced by map_exception()
@@ -159,18 +160,18 @@ anything else         -> RuntimeError at startup
 Both providers implement the same method:
 
 ~~~python
-async def simplify(self, html: str) -> str:
+async def simplify(self, html: str, level: int = 2) -> str:
 ~~~
 
 | Provider | Behaviour |
 | --- | --- |
-| **mock** | Returns the input HTML unchanged. It does not use the network. |
-| **gemini** | Requires `GEMINI_API_KEY`. It creates a `google.genai.Client` with a 240-second HTTP timeout, formats `HTML_USER_PROMPT_TEMPLATE` with `HTML_RULES` and the page HTML, calls `aio.models.generate_content`, and removes optional HTML code fences. The default model is `gemini-3.5-flash`. |
+| **mock** | Returns the input HTML unchanged. It ignores `level`. It does not use the network. |
+| **gemini** | Requires `GEMINI_API_KEY`. It creates a `google.genai.Client` with a 240-second HTTP timeout, formats `RULES_BY_LEVEL[level]` into `HTML_USER_PROMPT_TEMPLATE`, calls `aio.models.generate_content`, and removes optional HTML code fences. The default model is `gemini-3.5-flash`. |
 
 The service never branches on the provider name. It only calls:
 
 ~~~python
-await self._provider.simplify(html)
+await self._provider.simplify(html, level)
 ~~~
 
 ### How environment values reach the container
@@ -598,6 +599,14 @@ Then test through the public gateway port:
 curl.exe http://127.0.0.1:8080/simplify `
   -H "Content-Type: application/json" `
   -d '{\"text\":\"<p>This is a complicated sentence.</p>\"}'
+~~~
+
+Omitted `level` defaults to `2`. Explicit intensity:
+
+~~~powershell
+curl.exe http://127.0.0.1:8080/simplify `
+  -H "Content-Type: application/json" `
+  -d '{\"text\":\"<p>This is a complicated sentence.</p>\",\"level\":3}'
 ~~~
 
 Expected response shape:

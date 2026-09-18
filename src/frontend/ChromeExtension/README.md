@@ -8,6 +8,7 @@ popup click or Auto-Simplify
   → background.js checks its IndexedDB cache
       hit  → skip straight to the last step
       miss → POST http://localhost:8080/simplify
+             JSON { "text": html, "level": 1|2|3 }
              → nginx → FastAPI POST /simplify
              → background.js saves the result to IndexedDB
   → content.js replaces document.body.innerHTML with it, unmodified
@@ -46,7 +47,7 @@ Status text: `Ready` → `Processing...` → `DONE!`, or the error sentence on f
 
 Three ticks on `#levelSlider`. Left (`1`) is least simplify. Right (`3`) is most simplify. Default is `2`.
 
-The saved tick is `simplifyLevel` in `chrome.storage.local`. Until `/simplify` accepts a level field, every tick still posts the same `{ "text" }` body. Re-simplify always sends the stashed original HTML, not already-simplified HTML.
+The saved tick is `simplifyLevel` in `chrome.storage.local`. The POST body includes `level` `1` | `2` | `3`. Backend `HTML_RULES_1` / `_2` / `_3` match least / medium / most. Re-simplify always sends the stashed original HTML, not already-simplified HTML.
 
 ### Auto-Simplify
 
@@ -93,9 +94,10 @@ Grabbing `document.body.innerHTML` (not the whole outerHTML) keeps `<head>` inta
 
 ```text
 POST http://localhost:8080/simplify
+body: { "text": html, "level": 1|2|3 }
 ```
 
-Do not `fetch` from popup or content script. Do not embed API keys.
+Still one URL. Do not `fetch` from popup or content script. Do not embed API keys.
 
 ### Privacy
 
@@ -113,9 +115,12 @@ Request:
 
 ```json
 {
-  "text": "<p>Your appointment is at 3pm on Tuesday.</p>"
+  "text": "<p>Your appointment is at 3pm on Tuesday.</p>",
+  "level": 2
 }
 ```
+
+Omitted `level` defaults to `2` on the server.
 
 Success response:
 

@@ -1,6 +1,6 @@
 import re
 
-from prompts import HTML_RULES, HTML_USER_PROMPT_TEMPLATE
+from prompts import HTML_USER_PROMPT_TEMPLATE, RULES_BY_LEVEL
 
 _GEMINI_HTTP_TIMEOUT_MS = 240000
 
@@ -23,8 +23,9 @@ class GeminiLLMProvider:
             http_options=types.HttpOptions(timeout=_GEMINI_HTTP_TIMEOUT_MS),
         )
 
-    async def simplify(self, html: str) -> str:
-        prompt = HTML_USER_PROMPT_TEMPLATE.format(rules=HTML_RULES, content=html)
+    async def simplify(self, html: str, level: int = 2) -> str:
+        rules = RULES_BY_LEVEL[level]
+        prompt = HTML_USER_PROMPT_TEMPLATE.format(rules=rules, content=html)
         response = await self._client.aio.models.generate_content(
             model=self._model,
             contents=prompt,

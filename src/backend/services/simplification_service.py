@@ -15,7 +15,7 @@ class SimplificationService:
             status.HTTP_400_BAD_REQUEST,
             "No HTML provided for simplification.",
         )
-        simplified = await self._provider.simplify(payload.text)
+        simplified = await self._provider.simplify(payload.text, payload.level)
         require(
             simplified is not None and simplified != "",
             status.HTTP_502_BAD_GATEWAY,

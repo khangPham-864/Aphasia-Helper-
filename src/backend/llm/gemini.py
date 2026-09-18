@@ -17,7 +17,7 @@ class GeminiLLMProvider:
         from google import genai
         from google.genai import types
 
-        self._model = model or "gemini-3.6-flash"
+        self._model = model or "gemini-3.5-flash"
         self._client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(timeout=_GEMINI_HTTP_TIMEOUT_MS),

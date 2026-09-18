@@ -383,3 +383,33 @@ loadPrefs().then(() => {
   syncFromTab();
 });
 updatePinHint();
+
+// The side panel stays mounted across tab switches and navigations — unlike
+// the old popup, which was destroyed and recreated every time it opened, so
+// a fresh syncFromTab() on load was enough. Nothing else re-checks status on
+// its own, so without these listeners the panel just keeps showing whatever
+// tab happened to be active when it first loaded.
+if (chrome.tabs && chrome.tabs.onActivated) {
+  chrome.tabs.onActivated.addListener(() => {
+    syncFromTab();
+  });
+}
+
+if (chrome.tabs && chrome.tabs.onUpdated) {
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    if (!tab.active || changeInfo.status !== "complete") return;
+    syncFromTab();
+  });
+}
+
+// content.js pushes this whenever its state changes. Needed because a tab can
+// start simplifying on its own (Auto) after the panel has already synced and
+// been told nothing was happening — polling alone never catches that, since
+// watchProcessing() only runs once the panel already believes work is underway.
+if (chrome.runtime && chrome.runtime.onMessage) {
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message && message.type === "STATUS_CHANGED") {
+      syncFromTab();
+    }
+  });
+}

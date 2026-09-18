@@ -19,9 +19,10 @@
   },
   "permissions": [
     "sidePanel",
-    "activeTab", 
-    "scripting", 
-    "storage", 
+    "activeTab",
+    "scripting",
+    "storage",
+    "unlimitedStorage",
     "webNavigation"
   ],
   "content_scripts": [

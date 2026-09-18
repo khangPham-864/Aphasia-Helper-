@@ -39,6 +39,8 @@ One primary button:
 - Ready / Error: `Make easy` / `Try again` → `{ type: "RUN_SIMPLIFY" }`
 - Completed: `Show original` → `{ type: "RESTORE_ORIGINAL" }`
 
+A second, icon-only `Refresh` button (a circular arrow) appears next to the primary button only in the Completed state → `{ type: "REFRESH_SIMPLIFY" }`. It re-simplifies the current page skipping any saved copy, then overwrites that saved copy with the fresh result. Use it when a page has changed and the cached version is out of date.
+
 Status text: `Ready` → `Processing...` → `DONE!`, or the error sentence on failure. Status icons stay in `#iconArea`. The toolbar icon does not change.
 
 ### Simplification level
@@ -54,8 +56,7 @@ The saved tick is `simplifyLevel` in `chrome.storage.local`. The POST body inclu
 - Off: simplify only from the popup button.
 - On: `content.js` runs the existing simplify work when a supported page loads, and again on same-document URL changes (`PAGE_CHANGED`, `popstate`, `hashchange`) after a short wait for the new DOM. Turning On also sends one `RUN_SIMPLIFY` for the current tab. Changing the slider while On, on an already simplified tab, re-runs from the original.
 - Before an automatic run actually fires, `content.js` waits `AUTO_DWELL_MS` (1.5s). A full-page navigation away — clicking a search result, following a link — tears down the content script before that wait is up, so a page only glanced at is never sent for simplification. Backgrounding the tab, or a same-document route change, during the wait also cancels it.
-- While Auto is On, a successful simplify is saved by `background.js` to IndexedDB, keyed by href + level. Returning to that href at the same level reapplies the saved HTML and does not POST `/simplify`, whether reached by Back / Forward, a fresh navigation, or a later browser session.
-- While Auto is Off nothing is read from or written to the cache, so a popup-button simplify always posts to `/simplify`.
+- A successful simplify — manual, automatic, or `Refresh` — is saved by `background.js` to IndexedDB, keyed by href + level, whenever `Save pages` is On. Returning to that href at the same level reapplies the saved HTML and does not POST `/simplify`, whether reached by Back / Forward, a fresh navigation, or a later browser session. This no longer depends on Auto being On — Auto only controls whether a page is simplified *automatically*.
 - Turning Off does not rewrite the current page.
 - `Show original` restores the current tab and does not write `autoSimplify`. It does **not** touch the cache — a later visit to that href still reapplies the saved HTML instantly, on the reasoning that restoring is "show me the original for now", not "this result was wrong". Use the popup's `Save pages` toggle (which clears the whole store) if a page needs to be forgotten.
 
@@ -77,8 +78,9 @@ own scripts. Opened from `background.js` it belongs to `chrome-extension://<id>`
 | Index | `bySavedAt` — used for eviction and expiry |
 | Limit | 100 entries (~31 KB each, so ~3 MB) |
 | Expiry | 24 hours, swept on service worker startup |
-| Runs when | Auto-Simplify is On **and** `cachePages` is On |
+| Runs when | `cachePages` is On — applies to manual clicks, `Refresh`, and automatic runs alike |
 | Off switch | `cachePages` in `chrome.storage.local`; off also clears the store |
+| Bypass | `Refresh` sets `force: true` on the request; `background.js` skips the read but still writes the fresh result back |
 
 ### Grab and replace (`content.js`)
 

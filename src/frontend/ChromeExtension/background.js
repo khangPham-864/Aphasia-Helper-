@@ -231,6 +231,29 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true; // required: keeps the message channel open for the async response
   }
 
+  if (message.type === "CACHE_PEEK") {
+    // Read-only lookup for content.js's dwell timer: is this href+level
+    // already cached? A hit costs nothing and carries none of the risk the
+    // dwell exists to guard against, so it should short-circuit the wait
+    // rather than pause 1.5s for a result that's already sitting on disk.
+    (async () => {
+      const level = clampLevel(message.level);
+      const href = cacheUrl(message.url);
+      if (href === null || !(await cacheEnabled())) {
+        sendResponse({ hit: false });
+        return;
+      }
+      try {
+        const hit = await cacheGet(href, level);
+        sendResponse({ hit: Boolean(hit) });
+      } catch (err) {
+        console.warn("Aphasia Helper: cache peek failed", err);
+        sendResponse({ hit: false });
+      }
+    })();
+    return true;
+  }
+
   if (message.type === "CACHE_DELETE") {
     const href = cacheUrl(message.url);
     const work = href ? cacheDelete(href) : Promise.resolve();

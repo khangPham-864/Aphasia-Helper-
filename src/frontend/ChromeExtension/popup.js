@@ -7,6 +7,7 @@ const iconDone = document.getElementById("iconDone");
 const iconError = document.getElementById("iconError");
 const statusEl = document.getElementById("status");
 const simplifyBtn = document.getElementById("simplifyBtn");
+const refreshBtn = document.getElementById("refreshBtn");
 const pinHint = document.getElementById("pinHint");
 const levelSlider = document.getElementById("levelSlider");
 const autoSimplifyToggle = document.getElementById("autoSimplifyToggle");
@@ -39,6 +40,12 @@ function showOnlyIcon(visible) {
   iconSpinner.hidden = visible !== "spinner";
   iconDone.hidden = visible !== "done";
   iconError.hidden = visible !== "error";
+}
+
+function setRefreshVisible(visible) {
+  if (!refreshBtn) return;
+  refreshBtn.hidden = !visible;
+  refreshBtn.disabled = !visible;
 }
 
 function setPrefsDisabled(disabled) {
@@ -79,6 +86,7 @@ function setState(state) {
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);
+    setRefreshVisible(false);
     return;
   }
 
@@ -89,6 +97,7 @@ function setState(state) {
     simplifyBtn.disabled = true;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(true);
+    setRefreshVisible(false);
     return;
   }
 
@@ -99,6 +108,7 @@ function setState(state) {
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "restore";
     setPrefsDisabled(false);
+    setRefreshVisible(true);
     return;
   }
 
@@ -109,6 +119,7 @@ function setState(state) {
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);
+    setRefreshVisible(false);
   }
 }
 
@@ -218,7 +229,10 @@ async function watchProcessing() {
   tick();
 }
 
-async function runSimplify() {
+// messageType lets Refresh reuse this whole flow (processing state, the
+// busy/stale race handling, the status fallback) while asking content.js for
+// a forced re-simplify instead of the normal cache-aware one.
+async function runSimplify(messageType = "RUN_SIMPLIFY") {
   setState("processing");
 
   const tab = await getActiveTab();
@@ -227,7 +241,7 @@ async function runSimplify() {
     return;
   }
 
-  const response = await sendToTab(tab.id, { type: "RUN_SIMPLIFY" });
+  const response = await sendToTab(tab.id, { type: messageType });
   if (response && response.ok) {
     setState("completed");
     return;
@@ -248,6 +262,10 @@ async function runSimplify() {
     return;
   }
   setState("error");
+}
+
+function runRefresh() {
+  return runSimplify("REFRESH_SIMPLIFY");
 }
 
 async function runRestore() {
@@ -319,6 +337,13 @@ simplifyBtn.addEventListener("click", () => {
   }
   runSimplify();
 });
+
+if (refreshBtn) {
+  refreshBtn.addEventListener("click", () => {
+    if (currentState !== "completed" || refreshBtn.disabled) return;
+    runRefresh();
+  });
+}
 
 if (autoSimplifyToggle) {
   autoSimplifyToggle.addEventListener("click", async () => {

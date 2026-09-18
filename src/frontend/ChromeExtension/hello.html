@@ -115,7 +115,40 @@
       </div>
     </div>
 
-    <button id="simplifyBtn" type="button">Make easy</button>
+    <div id="actionRow">
+      <button id="simplifyBtn" type="button">Make easy</button>
+      <button
+        id="refreshBtn"
+        type="button"
+        aria-label="Refresh: re-simplify from the live page, skipping the saved copy"
+        title="Refresh"
+        hidden
+      >
+        <svg
+          class="refresh-icon"
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M20 12a8 8 0 1 1-2.7-5.98"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <path
+            d="M20 4.5v5h-5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
 
     <p id="pinHint" hidden>Pin Aphasia Helper for easier access</p>
 

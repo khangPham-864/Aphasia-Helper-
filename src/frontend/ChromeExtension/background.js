@@ -81,16 +81,14 @@ function cacheUrl(rawUrl) {
   }
 }
 
-// Caching only runs while Auto-Simplify is On. With Auto Off the user is
-// asking for this one page, once, so nothing is read from or written to disk.
-// cachePages is the separate privacy off switch.
+// Caching applies to every simplify — manual clicks, Refresh, and automatic
+// runs alike — gated only by the popup's Save pages toggle. Auto-Simplify
+// controls whether a page is simplified automatically, not whether the
+// result is cached.
 async function cacheEnabled() {
   try {
-    const stored = await chrome.storage.local.get({
-      cachePages: true,
-      autoSimplify: false,
-    });
-    return Boolean(stored.cachePages) && Boolean(stored.autoSimplify);
+    const stored = await chrome.storage.local.get({ cachePages: true });
+    return Boolean(stored.cachePages);
   } catch (_err) {
     return false;
   }
@@ -183,9 +181,11 @@ async function handleSimplify(message) {
   const level = clampLevel(message.level);
   const href = cacheUrl(message.url);
   const useCache = href !== null && (await cacheEnabled());
+  const force = Boolean(message.force);
 
-  // first check if the page is in the cache
-  if (useCache) {
+  // first check if the page is in the cache, unless the caller (Refresh)
+  // explicitly asked to skip straight to the backend
+  if (useCache && !force) {
     try {
       const hit = await cacheGet(href, level);
       if (hit) return { simplified: hit, cached: true };

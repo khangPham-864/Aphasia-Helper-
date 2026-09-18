@@ -277,8 +277,16 @@ button:focus-visible {
   display: block;
 }
 
-#simplifyBtn {
+#actionRow {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap);
   margin-bottom: var(--gap);
+}
+
+#simplifyBtn {
+  flex: 1 1 auto;
+  margin-bottom: 0;
   color: var(--primary-text);
   background: var(--primary-bg);
   border: 2px solid var(--primary-bg);
@@ -288,6 +296,22 @@ button:focus-visible {
   color: var(--text);
   background: var(--secondary-bg);
   border: 2px solid var(--secondary-border);
+}
+
+#refreshBtn {
+  flex: 0 0 44px;
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--text);
+  background: var(--secondary-bg);
+  border: 2px solid var(--secondary-border);
+}
+
+#refreshBtn[hidden] {
+  display: none !important;
 }
 
 #pinHint {

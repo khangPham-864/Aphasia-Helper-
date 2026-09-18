@@ -68,7 +68,10 @@ function reply(sendResponse, payload) {
   if (sendResponse) sendResponse(payload);
 }
 
-function runSimplifyWork(sendResponse) {
+// force skips straight to the backend, bypassing a cache hit — used by the
+// popup's Refresh action. Auto-Simplify and the normal "Make easy" click
+// both leave this false, so they get the cached result when one exists.
+function runSimplifyWork(sendResponse, { force = false } = {}) {
   if (simplifyInFlight) {
     reply(sendResponse, { ok: false, reason: "busy" });
     return;
@@ -83,7 +86,7 @@ function runSimplifyWork(sendResponse) {
 
   function send(level) {
     chrome.runtime.sendMessage(
-      { type: "SIMPLIFY_TEXT", text: stashOriginal, url: href, level },
+      { type: "SIMPLIFY_TEXT", text: stashOriginal, url: href, level, force },
       (response) => {
         if (gen !== pageGen) {
           reply(sendResponse, { ok: false, reason: "stale" });
@@ -207,6 +210,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "PAGE_CHANGED") {
     handlePageChange();
     return;
+  }
+
+  if (message.type === "REFRESH_SIMPLIFY") {
+    runSimplifyWork(sendResponse, { force: true });
+    return true; // keep the message channel open for the async response
   }
 
   if (message.type !== "RUN_SIMPLIFY") return;

@@ -11,6 +11,8 @@ const pinHint = document.getElementById("pinHint");
 const levelSlider = document.getElementById("levelSlider");
 const autoSimplifyToggle = document.getElementById("autoSimplifyToggle");
 const autoSimplifyValue = document.getElementById("autoSimplifyValue");
+const cachePagesToggle = document.getElementById("cachePagesToggle");
+const cachePagesValue = document.getElementById("cachePagesValue");
 
 const LABEL_MAIN = "Make easy";
 const LABEL_RESTORE = "Show original";
@@ -23,6 +25,7 @@ const STATUS_ERROR = "We couldn’t simplify this page. Try again.";
 let currentState = "ready";
 let autoSimplify = false;
 let simplifyLevel = 2;
+let cachePages = true;
 let processingWatchGen = 0;
 
 function clampLevel(value) {
@@ -41,6 +44,7 @@ function showOnlyIcon(visible) {
 function setPrefsDisabled(disabled) {
   if (levelSlider) levelSlider.disabled = disabled;
   if (autoSimplifyToggle) autoSimplifyToggle.disabled = disabled;
+  if (cachePagesToggle) cachePagesToggle.disabled = disabled;
 }
 
 function renderAutoSimplify() {
@@ -49,6 +53,15 @@ function renderAutoSimplify() {
   }
   if (autoSimplifyToggle) {
     autoSimplifyToggle.setAttribute("aria-checked", autoSimplify ? "true" : "false");
+  }
+}
+
+function renderCachePages() {
+  if (cachePagesValue) {
+    cachePagesValue.textContent = cachePages ? "On" : "Off";
+  }
+  if (cachePagesToggle) {
+    cachePagesToggle.setAttribute("aria-checked", cachePages ? "true" : "false");
   }
 }
 
@@ -119,6 +132,7 @@ function sendToTab(tabId, message) {
 async function loadPrefs() {
   if (!chrome.storage || !chrome.storage.local) {
     renderAutoSimplify();
+    renderCachePages();
     renderLevel();
     return;
   }
@@ -126,10 +140,13 @@ async function loadPrefs() {
   const stored = await chrome.storage.local.get({
     autoSimplify: false,
     simplifyLevel: 2,
+    cachePages: true,
   });
   autoSimplify = Boolean(stored.autoSimplify);
   simplifyLevel = clampLevel(stored.simplifyLevel);
+  cachePages = Boolean(stored.cachePages);
   renderAutoSimplify();
+  renderCachePages();
   renderLevel();
 }
 
@@ -138,6 +155,18 @@ async function saveAutoSimplify(value) {
   renderAutoSimplify();
   if (!chrome.storage || !chrome.storage.local) return;
   await chrome.storage.local.set({ autoSimplify });
+}
+
+async function saveCachePages(value) {
+  cachePages = Boolean(value);
+  renderCachePages();
+  if (!chrome.storage || !chrome.storage.local) return;
+  await chrome.storage.local.set({ cachePages });
+  if (cachePages) return;
+  // Turning it Off should not leave saved pages sitting on disk.
+  chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
+    void chrome.runtime.lastError;
+  });
 }
 
 async function saveSimplifyLevel(value) {
@@ -299,6 +328,13 @@ if (autoSimplifyToggle) {
     if (next) {
       runSimplify();
     }
+  });
+}
+
+if (cachePagesToggle) {
+  cachePagesToggle.addEventListener("click", () => {
+    if (currentState === "processing" || cachePagesToggle.disabled) return;
+    saveCachePages(!cachePages);
   });
 }
 

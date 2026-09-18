@@ -3,23 +3,26 @@
 This folder is the live browser client. It grabs page HTML, posts it to the nginx gateway, and replaces the page body with simplified HTML. It does not import Python.
 
 ```text
-popup click or Auto-Simplify on a new / uncached page
+popup click or Auto-Simplify
   → content.js reads the original document.body.innerHTML
-  → background.js POST http://localhost:8080/simplify
-  → nginx → FastAPI POST /simplify
-  → content.js caches that href (memory only) and replaces document.body.innerHTML
+  → background.js checks its IndexedDB cache
+      hit  → skip straight to the last step
+      miss → POST http://localhost:8080/simplify
+             → nginx → FastAPI POST /simplify
+             → background.js saves the result to IndexedDB
+  → content.js sanitises the HTML and replaces document.body.innerHTML
 ```
 
 ## Structure
 
 | File | Role |
 | --- | --- |
-| `manifest.json` | `host_permissions` for `8080`; `service_worker` `background.js`; `content_scripts` → `content.js`; `storage` for prefs; `webNavigation` for same-document URL changes |
+| `manifest.json` | `host_permissions` for `8080`; `service_worker` `background.js`; `content_scripts` → `content.js`; `storage` for prefs; `unlimitedStorage` for the page cache; `webNavigation` for same-document URL changes |
 | `hello.html` | Popup shell (`default_popup`) |
 | `popup.css` | Popup layout |
 | `popup.js` | Status UI + click; never fetch |
-| `content.js` | Grab / replace `document.body.innerHTML`; Auto-Simplify on load and on same-document navigation; in-memory href cache |
-| `background.js` | `fetch` to `http://localhost:8080/simplify`; `PAGE_CHANGED` on `onHistoryStateUpdated` |
+| `content.js` | Grab / sanitise / replace `document.body.innerHTML`; Auto-Simplify on load and on same-document navigation |
+| `background.js` | `fetch` to `http://localhost:8080/simplify`; IndexedDB page cache; `PAGE_CHANGED` on `onHistoryStateUpdated` |
 | `icons/document-sparkle.png` | Static toolbar icon |
 
 Do not import `.py`. Do not use native messaging. Do not fetch `:8000` or `:8765`.
@@ -49,11 +52,32 @@ The saved tick is `simplifyLevel` in `chrome.storage.local`. Until `/simplify` a
 
 - Off: simplify only from the popup button.
 - On: `content.js` runs the existing simplify work when a supported page loads, and again on same-document URL changes (`PAGE_CHANGED`, `popstate`, `hashchange`) after a short wait for the new DOM. Turning On also sends one `RUN_SIMPLIFY` for the current tab. Changing the slider while On, on an already simplified tab, re-runs from the original.
-- A successful simplify is stored in a tab-document `Map` keyed by href + level (not `chrome.storage.local`). Auto Back / Forward to that href, at the same level, reapplies the cached HTML and does not POST `/simplify`.
+- Before an automatic run actually fires, `content.js` waits `AUTO_DWELL_MS` (1.5s). A full-page navigation away — clicking a search result, following a link — tears down the content script before that wait is up, so a page only glanced at is never sent for simplification. Backgrounding the tab, or a same-document route change, during the wait also cancels it.
+- While Auto is On, a successful simplify is saved by `background.js` to IndexedDB, keyed by href + level. Returning to that href at the same level reapplies the saved HTML and does not POST `/simplify`, whether reached by Back / Forward, a fresh navigation, or a later browser session.
+- While Auto is Off nothing is read from or written to the cache, so a popup-button simplify always posts to `/simplify`.
 - Turning Off does not rewrite the current page.
-- `Show original` restores the current tab, deletes that href from the cache (Auto On or Off), and does not write `autoSimplify`. Auto visit to that href afterwards is a new simplify.
+- `Show original` restores the current tab and does not write `autoSimplify`. It does **not** touch the cache — a later visit to that href still reapplies the saved HTML instantly, on the reasoning that restoring is "show me the original for now", not "this result was wrong". Use the popup's `Save pages` toggle (which clears the whole store) if a page needs to be forgotten.
 
 Skip `chrome:`, `edge:`, `about:`, and `moz-extension:` pages. Do not loop on an already simplified body. Do not apply a stale `/simplify` response after the URL has changed.
+
+### Cache (`background.js`)
+
+Simplified pages are saved to IndexedDB, opened from the service worker.
+
+This has to be the service worker. A content script's `indexedDB` belongs to
+the **host page's** origin, so a cache opened in `content.js` would be written
+into each website's own database, split per site and readable by that site's
+own scripts. Opened from `background.js` it belongs to `chrome-extension://<id>`.
+
+| | |
+| --- | --- |
+| Store | `aphasia-cache` → `pages` |
+| Key | `[href, level]` (fragment stripped; `http`/`https` only) |
+| Index | `bySavedAt` — used for eviction and expiry |
+| Limit | 100 entries (~31 KB each, so ~3 MB) |
+| Expiry | 24 hours, swept on service worker startup |
+| Runs when | Auto-Simplify is On **and** `cachePages` is On |
+| Off switch | `cachePages` in `chrome.storage.local`; off also clears the store |
 
 ### Grab and replace (`content.js`)
 
@@ -75,7 +99,11 @@ Do not `fetch` from popup or content script. Do not embed API keys.
 
 Whole-page HTML (`document.body.innerHTML`) is sent to the gateway and the configured LLM provider. That is a third-party network hop, not on-device processing.
 
-Do not send cookies, credentials, or API keys. Do not log page content. Do not store medical profiles, browsing history, or URLs. `chrome.storage.local` holds only `autoSimplify` and `simplifyLevel`. Simplified HTML for Back/Forward reuse stays in `content.js` memory for the current document only.
+Do not send cookies, credentials, or API keys. Do not log page content. Do not store medical profiles.
+
+`chrome.storage.local` holds only `autoSimplify`, `simplifyLevel`, and `cachePages`.
+
+The page cache does store page URLs and simplified page content, on the user's own disk, under the extension's origin (`chrome-extension://<id>`). No website can read it and none of it is sent anywhere. It is **not** encrypted at rest, so anyone with access to the browser profile directory can read it. Entries expire after 24 hours, the store is capped at 100 pages, and `Save pages` in the popup turns caching off and clears what is already stored.
 
 ## JSON contract
 

@@ -499,7 +499,28 @@ Elements with similar purposes should be presented consistently, and simplificat
 
 ---
 
-### 6.3 Important Information Findability
+### 6.3 Information Grouping and Meaningful Sequence
+
+#### Purpose
+
+This metric evaluates whether related information is clearly grouped and presented in a meaningful and predictable sequence.
+
+#### Measurement Method
+
+The evaluation will check whether:
+
+- related headings, text, links, and visual content are clearly grouped
+- different information groups are clearly separated
+- information follows a meaningful sequence
+- relationships between related information remain clear
+
+#### Expected Result
+
+Simplified webpages should make information relationships and reading order clear without removing essential content.
+
+---
+
+### 6.4 Important Information Findability
 
 #### Purpose
 
@@ -540,45 +561,36 @@ No important information should become hidden or difficult to locate as a result
 
 ---
 
-### 6.4 Icon Clarity
+### 6.5 Link, Icon, and Visual Cue Clarity
 
 #### Purpose
 
-Icon Clarity evaluates whether icons and visual symbols support understanding rather than introduce ambiguity or additional cognitive load.
-
-This metric is particularly relevant because the current simplification prompt permits the addition of images and icons where appropriate.
+Link, Icon, and Visual Cue Clarity evaluates whether links, icons, and other visual cues support understanding rather than introduce ambiguity or additional cognitive load.
 
 #### Measurement Method
 
-Icons in simplified webpages will be evaluated for:
+Links, icons, and visual cues will be evaluated for:
 
-- relevance to the associated content
-- clarity of meaning
+- clarity and relevance
 - consistency
 - familiarity
-- proximity to the related text or control
-- potential ambiguity
-- unnecessary visual clutter
+- proximity to related text or controls
+- meaningful use of icons with text
+- whether important links are clearly identifiable
+- whether link presentation relies unnecessarily on underlining alone
+- potential ambiguity or unnecessary visual clutter
 
 Expert qualitative evaluation will be used where interpretation cannot be determined reliably through automated metrics.
 
 #### Expected Result
 
-Icons should provide meaningful visual support and should have a clear relationship with the associated text, action, or information.
+Links, icons, and visual cues should have a clear and consistent relationship with the associated text, action, or information.
 
-Icons should not:
-
-- introduce misleading meaning
-- replace essential textual information without sufficient context
-- use inconsistent meanings
-- create unnecessary visual clutter
-- make the page more difficult to understand
-
-Ambiguous or misleading icons will be recorded as accessibility issues.
+They should not introduce misleading meaning, replace essential textual information without sufficient context, or create unnecessary visual clutter.
 
 ---
 
-### 6.5 Visual and Accessibility Interpretation
+### 6.6 Visual and Accessibility Interpretation
 
 Visual accessibility will not be determined by a single automated score.
 
@@ -716,9 +728,10 @@ No single metric will be used independently to determine whether a simplified we
 | Structure | Link Preservation | Technical / Manual Validation | Confirm that important links remain present and point to the correct destinations |
 | Visual | pyaesthetics Visual Features | Quantitative / Automated | Compare selected visual characteristics of rendered webpage screenshots |
 | Accessibility | Visual Complexity | Quantitative + Expert Review | Evaluate whether unnecessary visual load is reduced appropriately |
-| Accessibility | Layout Consistency | Expert / Structured Review | Evaluate consistency of hierarchy, grouping, spacing, and presentation |
+| Accessibility | Layout Consistency | Expert / Structured Review | Evaluate consistency of hierarchy, spacing, and presentation |
+| Accessibility | Information Grouping and Meaningful Sequence | Expert / Structured Review | Evaluate whether related information is clearly grouped and presented in a meaningful order |
 | Accessibility | Important Information Findability | Expert / Structured Review | Evaluate whether important information and actions are easy to locate |
-| Accessibility | Icon and Visual Cue Clarity | Expert Review | Evaluate whether visual cues support understanding without introducing ambiguity |
+| Accessibility | Link, Icon, and Visual Cue Clarity | Expert Review | Evaluate whether links and visual cues support understanding without introducing ambiguity |
 | Overall Accessibility | Overall Aphasia Suitability | Expert Review | Provide an integrated expert judgement of the simplified output |
 
 ### 8.2 Evaluation Method Groups

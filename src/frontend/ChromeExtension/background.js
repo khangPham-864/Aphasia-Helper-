@@ -262,3 +262,7 @@ chrome.webNavigation.onHistoryStateUpdated.addListener((details) => {
 sweepExpired().catch((err) => {
   console.warn("Aphasia Helper: cache sweep failed", err);
 });
+
+chrome.sidePanel
+  .setPanelBehavior({ openPanelOnActionClick: true })
+  .catch((error) => console.error(error));

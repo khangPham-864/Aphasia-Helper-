@@ -163,6 +163,7 @@ function maybeAutoSimplify() {
   if (BLOCKED_PROTOCOLS.has(location.protocol) || !chrome.storage || !chrome.storage.local) {
     trace("BAIL: blocked protocol or no chrome.storage", location.protocol);
     awaitingAutoRetry = false;
+    notifyStatusChanged();
     return;
   }
 
@@ -183,6 +184,7 @@ function maybeAutoSimplify() {
     ) {
       trace("BAIL: auto off, already simplified, in flight, or storage error");
       awaitingAutoRetry = false;
+      notifyStatusChanged();
       return;
     }
 
@@ -215,6 +217,7 @@ function maybeAutoSimplify() {
         if (gen !== pageGen) {
           trace("BAIL: page changed while peeking");
           awaitingAutoRetry = false;
+          notifyStatusChanged();
           return;
         }
 
@@ -238,9 +241,18 @@ function maybeAutoSimplify() {
             simplifyInFlight,
           });
 
-          if (gen !== pageGen) return trace("BAIL: navigated away during dwell");
-          if (document.hidden) return trace("BAIL: tab hidden during dwell");
-          if (isSimplified || simplifyInFlight) return trace("BAIL: already simplified/in flight");
+          if (gen !== pageGen) {
+            notifyStatusChanged();
+            return trace("BAIL: navigated away during dwell");
+          }
+          if (document.hidden) {
+            notifyStatusChanged();
+            return trace("BAIL: tab hidden during dwell");
+          }
+          if (isSimplified || simplifyInFlight) {
+            notifyStatusChanged();
+            return trace("BAIL: already simplified/in flight");
+          }
 
           trace("calling runSimplifyWork()");
           runSimplifyWork();

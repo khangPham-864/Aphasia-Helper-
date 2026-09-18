@@ -213,7 +213,8 @@ button:focus-visible {
   cursor: not-allowed;
 }
 
-#autoSimplifyRow {
+#autoSimplifyRow,
+#cachePagesRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -223,19 +224,23 @@ button:focus-visible {
 }
 
 #autoSimplifyLabel,
-#autoSimplifyValue {
+#autoSimplifyValue,
+#cachePagesLabel,
+#cachePagesValue {
   font-size: 16px;
   font-weight: 600;
   color: var(--text);
 }
 
-#autoSimplifyControl {
+#autoSimplifyControl,
+#cachePagesControl {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-#autoSimplifyToggle {
+#autoSimplifyToggle,
+#cachePagesToggle {
   box-sizing: border-box;
   width: 52px;
   min-width: 52px;
@@ -252,12 +257,14 @@ button:focus-visible {
   cursor: pointer;
 }
 
-#autoSimplifyToggle[aria-checked="true"] {
+#autoSimplifyToggle[aria-checked="true"],
+#cachePagesToggle[aria-checked="true"] {
   background: var(--muted);
   justify-content: flex-end;
 }
 
-#autoSimplifyToggle:focus-visible {
+#autoSimplifyToggle:focus-visible,
+#cachePagesToggle:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

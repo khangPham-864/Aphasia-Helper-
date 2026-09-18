@@ -3,30 +3,262 @@
 // content script — because the service worker isn't bound by the page's
 // CORS/CSP rules, as long as the target origin is in manifest.json's
 // host_permissions. Also notifies content.js on History API URL changes.
+//
+// The simplified-page cache also lives here, and it has to. A content
+// script's indexedDB belongs to the *host page's* origin, so a cache opened
+// from content.js would be written into each website's own database — split
+// per site, and readable by that site's own scripts. Opened from the service
+// worker it belongs to chrome-extension://<id>, which no web page can reach.
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type !== "SIMPLIFY_TEXT") return;
+const SIMPLIFY_URL = "http://localhost:8080/simplify";
 
-  fetch("http://localhost:8080/simplify", {
+// ---------------------------------------------------------------------------
+// Cache
+// ---------------------------------------------------------------------------
+
+const DB_NAME = "aphasia-cache";
+const DB_VERSION = 1;
+const STORE = "pages";
+
+// A simplified page measures ~31 KB in tests/evidence, so 100 entries is
+// roughly 3 MB. The cap is about staleness and tidiness, not disk space.
+const CACHE_LIMIT = 100;
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+let dbPromise = null;
+
+function openDb() {
+  if (dbPromise) return dbPromise;
+
+  dbPromise = new Promise((resolve, reject) => {
+    const open = indexedDB.open(DB_NAME, DB_VERSION);
+
+    open.onupgradeneeded = () => {
+      const db = open.result;
+      if (db.objectStoreNames.contains(STORE)) return;
+      // Composite key: one record per page per simplification level.
+      const pages = db.createObjectStore(STORE, { keyPath: ["href", "level"] });
+      pages.createIndex("bySavedAt", "savedAt");
+    };
+
+    open.onsuccess = () => resolve(open.result);
+    open.onerror = () => reject(open.error);
+  });
+
+  return dbPromise;
+}
+
+function request(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+// An IndexedDB transaction auto-commits once its requests drain, so never hold
+// one across an await. Every helper below opens its own and uses it straight
+// away.
+function store(db, mode) {
+  return db.transaction(STORE, mode).objectStore(STORE);
+}
+
+function clampLevel(value) {
+  const n = Number(value);
+  if (n === 1 || n === 2 || n === 3) return n;
+  return 2;
+}
+
+// Returns null for anything that should not be cached at all.
+function cacheUrl(rawUrl) {
+  if (!rawUrl) return null;
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    url.hash = "";
+    return url.href;
+  } catch (_err) {
+    return null;
+  }
+}
+
+// Caching only runs while Auto-Simplify is On. With Auto Off the user is
+// asking for this one page, once, so nothing is read from or written to disk.
+// cachePages is the separate privacy off switch.
+async function cacheEnabled() {
+  try {
+    const stored = await chrome.storage.local.get({
+      cachePages: true,
+      autoSimplify: false,
+    });
+    return Boolean(stored.cachePages) && Boolean(stored.autoSimplify);
+  } catch (_err) {
+    return false;
+  }
+}
+
+async function cacheGet(href, level) {
+  const db = await openDb();
+  const entry = await request(store(db, "readonly").get([href, level]));
+  if (!entry) return null;
+
+  if (Date.now() - entry.savedAt > MAX_AGE_MS) {
+    await cacheDelete(href);
+    return null;
+  }
+
+  return entry.simplified;
+}
+
+async function cachePut(href, level, simplified) {
+  const db = await openDb();
+  await request(
+    store(db, "readwrite").put({ href, level, simplified, savedAt: Date.now() })
+  );
+  await evictOverflow(db);
+}
+
+async function cacheDelete(href) {
+  const db = await openDb();
+  // Keys are [href, level] and array keys sort element-wise, with an empty
+  // array after any number — so this range covers every level for one page.
+  const range = IDBKeyRange.bound([href], [href, []]);
+  await request(store(db, "readwrite").delete(range));
+}
+
+async function cacheClear() {
+  const db = await openDb();
+  await request(store(db, "readwrite").clear());
+}
+
+async function evictOverflow(db) {
+  const total = await request(store(db, "readonly").count());
+  let excess = total - CACHE_LIMIT;
+  if (excess <= 0) return;
+
+  // Oldest first. Eviction is by write time, not last read — see README.
+  const cursorReq = store(db, "readwrite").index("bySavedAt").openCursor();
+  await new Promise((resolve, reject) => {
+    cursorReq.onsuccess = () => {
+      const cursor = cursorReq.result;
+      if (!cursor || excess <= 0) {
+        resolve();
+        return;
+      }
+      cursor.delete();
+      excess -= 1;
+      cursor.continue();
+    };
+    cursorReq.onerror = () => reject(cursorReq.error);
+  });
+}
+
+// Stale medical or appointment content read as current is a real hazard for
+// this audience, so drop expired entries whenever the worker wakes up.
+async function sweepExpired() {
+  const db = await openDb();
+  const cutoff = Date.now() - MAX_AGE_MS;
+  const cursorReq = store(db, "readwrite")
+    .index("bySavedAt")
+    .openCursor(IDBKeyRange.upperBound(cutoff));
+
+  await new Promise((resolve, reject) => {
+    cursorReq.onsuccess = () => {
+      const cursor = cursorReq.result;
+      if (!cursor) {
+        resolve();
+        return;
+      }
+      cursor.delete();
+      cursor.continue();
+    };
+    cursorReq.onerror = () => reject(cursorReq.error);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Simplify
+// ---------------------------------------------------------------------------
+
+async function handleSimplify(message) {
+  const level = clampLevel(message.level);
+  const href = cacheUrl(message.url);
+  const useCache = href !== null && (await cacheEnabled());
+
+  // first check if the page is in the cache
+  if (useCache) {
+    try {
+      const hit = await cacheGet(href, level);
+      if (hit) return { simplified: hit, cached: true };
+    } catch (err) {
+      console.warn("Aphasia Helper: cache read failed", err);
+    }
+  }
+
+  // if not then call the backend to simplify
+  const res = await fetch(SIMPLIFY_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text: message.text }),
-  })
-    .then((res) => res.json())
-    .then((data) => sendResponse({ simplified: data.simplified }))
-    .catch((err) => {
-      console.error("Say It Differently: backend call failed", err);
-      sendResponse({ simplified: null });
-    });
+  });
 
-  return true; // required: keeps the message channel open for the async response
+  if (!res.ok) {
+    throw new Error("Gateway returned HTTP " + res.status);
+  }
+
+  const data = await res.json();
+  if (!data || !data.simplified) return { simplified: null };
+
+  // once simplified put it into the cache
+  if (useCache) {
+    try {
+      await cachePut(href, level, data.simplified);
+    } catch (err) {
+      console.warn("Aphasia Helper: cache write failed", err);
+    }
+  }
+
+  return { simplified: data.simplified, cached: false };
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "SIMPLIFY_TEXT") {
+    handleSimplify(message)
+      .then(sendResponse)
+      .catch((err) => {
+        console.error("Aphasia Helper: backend call failed", err);
+        sendResponse({ simplified: null });
+      });
+    return true; // required: keeps the message channel open for the async response
+  }
+
+  if (message.type === "CACHE_DELETE") {
+    const href = cacheUrl(message.url);
+    const work = href ? cacheDelete(href) : Promise.resolve();
+    work
+      .catch((err) => console.warn("Aphasia Helper: cache delete failed", err))
+      .finally(() => sendResponse({ ok: true }));
+    return true;
+  }
+
+  if (message.type === "CACHE_CLEAR") {
+    cacheClear()
+      .catch((err) => console.warn("Aphasia Helper: cache clear failed", err))
+      .finally(() => sendResponse({ ok: true }));
+    return true;
+  }
+
+  return undefined;
 });
 
 // Same-document URL changes (history.pushState / replaceState). The content
-// script is not re-injected, so tell it to re-check Auto-Simplify / cache.
+// script is not re-injected, so tell it to re-check Auto-Simplify.
 chrome.webNavigation.onHistoryStateUpdated.addListener((details) => {
   if (details.frameId !== 0) return;
   chrome.tabs.sendMessage(details.tabId, { type: "PAGE_CHANGED" }, () => {
     void chrome.runtime.lastError;
   });
+});
+
+sweepExpired().catch((err) => {
+  console.warn("Aphasia Helper: cache sweep failed", err);
 });

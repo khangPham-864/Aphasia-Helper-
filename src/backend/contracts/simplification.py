@@ -13,6 +13,12 @@ class SimplifyRequest(StrictModel):
         min_length=1,
         description="Full HTML fragment from document.body.innerHTML, or a text fragment",
     )
+    level: int = Field(
+        default=2,
+        ge=1,
+        le=3,
+        description="Simplification intensity. 1 is least simplify, 3 is most simplify.",
+    )
 
 
 class SimplifyResponse(StrictModel):

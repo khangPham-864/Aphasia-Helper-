@@ -198,7 +198,9 @@ async function handleSimplify(message) {
   const res = await fetch(SIMPLIFY_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: message.text, level }),
+    body: JSON.stringify({ text: message.text,
+    level: level,
+    }),
   });
 
   if (!res.ok) {

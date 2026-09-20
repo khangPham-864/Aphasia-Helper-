@@ -384,6 +384,14 @@ loadPrefs().then(() => {
 });
 updatePinHint();
 
+// Kill any in-flight watchProcessing() loop before re-reading status.
+// Otherwise a 400ms poll from the previous page can still land after
+// navigation and treat "no content script" as an error.
+function resyncFromTab() {
+  processingWatchGen += 1;
+  syncFromTab();
+}
+
 // The side panel stays mounted across tab switches and navigations — unlike
 // the old popup, which was destroyed and recreated every time it opened, so
 // a fresh syncFromTab() on load was enough. Nothing else re-checks status on
@@ -391,14 +399,14 @@ updatePinHint();
 // tab happened to be active when it first loaded.
 if (chrome.tabs && chrome.tabs.onActivated) {
   chrome.tabs.onActivated.addListener(() => {
-    syncFromTab();
+    resyncFromTab();
   });
 }
 
 if (chrome.tabs && chrome.tabs.onUpdated) {
   chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
     if (!tab.active || changeInfo.status !== "complete") return;
-    syncFromTab();
+    resyncFromTab();
   });
 }
 
@@ -409,7 +417,7 @@ if (chrome.tabs && chrome.tabs.onUpdated) {
 if (chrome.runtime && chrome.runtime.onMessage) {
   chrome.runtime.onMessage.addListener((message) => {
     if (message && message.type === "STATUS_CHANGED") {
-      syncFromTab();
+      resyncFromTab();
     }
   });
 }

@@ -4,7 +4,7 @@ services:
     build:
       context: ./src/backend
     
-    container_name: backend
+    container_name: project15-backend
 
     environment:
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}

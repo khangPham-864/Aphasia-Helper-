@@ -17,7 +17,7 @@ class SimplifyRequest(StrictModel):
         default=2,
         ge=1,
         le=3,
-        description="Simplification level: 1 (Light), 2 (Moderate), 3 (Heavy)",
+        description="Simplification intensity. 1 is least simplify, 3 is most simplify.",
     )
 
 

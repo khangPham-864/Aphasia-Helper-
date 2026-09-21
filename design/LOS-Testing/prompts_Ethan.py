@@ -2,9 +2,13 @@
 Aphasia Helper — tiered simplification prompts (Ethan's set)
 
 Level numbering matches the side-panel slider and RULES_BY_LEVEL:
-    1 = Simple   (strongest simplification, target grade 2-3)
+    1 = Complex  (lightest simplification, target grade 6-8)
     2 = Standard (moderate simplification, target grade 5)
-    3 = Complex  (lightest simplification, target grade 6-8)
+    3 = Simple   (strongest simplification, target grade 2-3)
+
+Rules are named by level (SIMPLE_RULES, STANDARD_RULES, COMPLEX_RULES)
+so the numbering can be changed in RULES_BY_LEVEL alone without touching
+the rule text.
 
 Targets follow the Week 8 level-of-simplification task spec.
 Language rules are derived from the UK Stroke Association guidance
@@ -109,10 +113,10 @@ SHARED_RULES = (
 
 
 # ---------------------------------------------------------------------------
-# Level 1 — Simple (strongest simplification, target grade 2-3)
+# Simple (strongest simplification, target grade 2-3)
 # ---------------------------------------------------------------------------
 
-HTML_RULES_1 = SHARED_RULES + (
+SIMPLE_RULES = SHARED_RULES + (
     "LEVEL: SIMPLE. "
     "Write at a United States grade 2 to grade 3 reading level. "
     "LANGUAGE. Use about five words per sentence. Never write a sentence longer than "
@@ -137,10 +141,10 @@ HTML_RULES_1 = SHARED_RULES + (
 
 
 # ---------------------------------------------------------------------------
-# Level 2 — Standard (moderate simplification, target grade 5)
+# Standard (moderate simplification, target grade 5)
 # ---------------------------------------------------------------------------
 
-HTML_RULES_2 = SHARED_RULES + (
+STANDARD_RULES = SHARED_RULES + (
     "LEVEL: STANDARD. "
     "Write at a United States grade 5 reading level. "
     "LANGUAGE. Use short sentences with one idea each. Break long or compound "
@@ -162,10 +166,10 @@ HTML_RULES_2 = SHARED_RULES + (
 
 
 # ---------------------------------------------------------------------------
-# Level 3 — Complex (lightest simplification, target grade 6-8)
+# Complex (lightest simplification, target grade 6-8)
 # ---------------------------------------------------------------------------
 
-HTML_RULES_3 = SHARED_RULES + (
+COMPLEX_RULES = SHARED_RULES + (
     "LEVEL: COMPLEX. "
     "Write at a United States grade 6 to grade 8 reading level. "
     "LANGUAGE. Keep most of the original wording. Change a sentence only when its "
@@ -192,9 +196,9 @@ HTML_RULES_3 = SHARED_RULES + (
 # ---------------------------------------------------------------------------
 
 RULES_BY_LEVEL = {
-    1: HTML_RULES_1,
-    2: HTML_RULES_2,
-    3: HTML_RULES_3,
+    1: COMPLEX_RULES,   # lightest simplification
+    2: STANDARD_RULES,
+    3: SIMPLE_RULES,    # strongest simplification
 }
 
 

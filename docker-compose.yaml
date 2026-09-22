@@ -6,10 +6,8 @@ services:
     
     container_name: project15-backend
 
-    environment:
-      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-}
+    env_file:
+      - .env
 
     expose:
       - "8000"
@@ -26,7 +24,7 @@ services:
       timeout: 3s
       retries: 10
       start_period: 5s
-
+    
   gateway:
     image: nginx:alpine
 

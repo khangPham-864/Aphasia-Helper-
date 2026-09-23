@@ -18,7 +18,7 @@ class SimplificationService:
         simplified = await self._provider.simplify(payload.text, payload.level)
         require(
             simplified is not None and simplified != "",
-            status.HTTP_502_BAD_GATEWAY,
+            status.HTTP_503_SERVICE_UNAVAILABLE,
             "Model response violated schema guardrails.",
         )
         return SimplifyResponse(simplified=simplified)

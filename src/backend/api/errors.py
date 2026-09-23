@@ -49,6 +49,6 @@ def map_exception(e: Exception):
 
     api_error_type = _genai_api_error_type()
     if api_error_type is not None and isinstance(e, api_error_type):
-        return status.HTTP_502_BAD_GATEWAY, "The transformation provider returned an unusable response."
+        return status.HTTP_503_SERVICE_UNAVAILABLE, "The transformation provider returned an unusable response."
 
     return status.HTTP_500_INTERNAL_SERVER_ERROR, "An unexpected error occurred while reshaping the text."

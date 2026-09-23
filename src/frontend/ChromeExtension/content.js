@@ -21,6 +21,7 @@
 
 let simplifyInFlight = false;
 let lastFail = false;
+let lastFailStatus = null;
 let awaitingAutoRetry = false;
 let pageGen = 0;
 let lastHref = location.href;
@@ -62,6 +63,7 @@ function applySimplified(html) {
   document.body.innerHTML = html;
   isSimplified = true;
   lastFail = false;
+  lastFailStatus = null;
 }
 
 function resetPageFlags() {
@@ -69,6 +71,7 @@ function resetPageFlags() {
   isSimplified = false;
   simplifyInFlight = false;
   lastFail = false;
+  lastFailStatus = null;
 }
 
 function reply(sendResponse, payload) {
@@ -128,8 +131,9 @@ function runSimplifyWork(sendResponse, { force = false } = {}) {
         if (chrome.runtime.lastError || !response || !response.simplified) {
           trace("FAILED: no usable response");
           lastFail = true;
+          lastFailStatus = response ? response.status : null;
           notifyStatusChanged();
-          reply(sendResponse, { ok: false, reason: "failed" });
+          reply(sendResponse, { ok: false, reason: "failed", status: lastFailStatus });
           return;
         }
 
@@ -286,6 +290,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       processing: simplifyInFlight,
       retrying: awaitingAutoRetry,
       failed: lastFail,
+      failStatus: lastFailStatus,
       simplified: isSimplified,
       canRestore: Boolean(originalBody),
     });
@@ -302,6 +307,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     originalBody = null;
     isSimplified = false;
     lastFail = false;
+    lastFailStatus = null;
 
     // The cached simplified version is left alone. Restoring is "show me the
     // original for now", not "this result was wrong" — a later visit still

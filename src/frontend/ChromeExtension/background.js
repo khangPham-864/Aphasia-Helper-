@@ -23,7 +23,7 @@ const STORE = "pages";
 // A simplified page measures ~31 KB in tests/evidence, so 100 entries is
 // roughly 3 MB. The cap is about staleness and tidiness, not disk space.
 const CACHE_LIMIT = 100;
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 let dbPromise = null;
 

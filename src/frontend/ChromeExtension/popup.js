@@ -21,7 +21,15 @@ const LABEL_RETRY = "Try again";
 const STATUS_READY = "Ready";
 const STATUS_PROCESSING = "Processing...";
 const STATUS_DONE = "DONE!";
-const STATUS_ERROR = "We couldn’t simplify this page. Try again.";
+const STATUS_SERVER = "Cannot connect. Try later.";
+const STATUS_LLM = "Cannot make words easier. Try later.";
+const STATUS_PAGE = "Cannot read this page. Open another page.";
+
+function messageForFailure(code) {
+  if (code === "page") return STATUS_PAGE;
+  if (code === 0 || code === 502) return STATUS_SERVER;
+  return STATUS_LLM;
+}
 
 let currentState = "ready";
 let autoSimplify = false;
@@ -76,7 +84,7 @@ function renderLevel() {
   if (levelSlider) levelSlider.value = String(simplifyLevel);
 }
 
-function setState(state) {
+function setState(state, code) {
   currentState = state;
 
   if (state === "ready") {
@@ -114,7 +122,7 @@ function setState(state) {
 
   if (state === "error") {
     showOnlyIcon("error");
-    statusEl.textContent = STATUS_ERROR;
+    statusEl.textContent = messageForFailure(code);
     simplifyBtn.textContent = LABEL_RETRY;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
@@ -196,7 +204,7 @@ async function watchProcessing() {
     const tab = await getActiveTab();
     if (gen !== processingWatchGen || currentState !== "processing") return;
     if (!tab || tab.id == null) {
-      setState("error");
+      setState("error", "page");
       return;
     }
 
@@ -204,7 +212,7 @@ async function watchProcessing() {
     if (gen !== processingWatchGen || currentState !== "processing") return;
 
     if (!status || !status.ok) {
-      setState("error");
+      setState("error", "page");
       return;
     }
 
@@ -219,7 +227,7 @@ async function watchProcessing() {
     }
 
     if (status.failed) {
-      setState("error");
+      setState("error", status.failStatus);
       return;
     }
 
@@ -237,7 +245,7 @@ async function runSimplify(messageType = "RUN_SIMPLIFY") {
 
   const tab = await getActiveTab();
   if (!tab || tab.id == null) {
-    setState("error");
+    setState("error", "page");
     return;
   }
 
@@ -252,6 +260,16 @@ async function runSimplify(messageType = "RUN_SIMPLIFY") {
     return;
   }
 
+  if (response && response.reason === "failed") {
+    setState("error", response.status);
+    return;
+  }
+
+  if (!response) {
+    setState("error", "page");
+    return;
+  }
+
   const status = await sendToTab(tab.id, { type: "GET_STATUS" });
   if (status && (status.simplified || status.canRestore)) {
     setState("completed");
@@ -259,6 +277,10 @@ async function runSimplify(messageType = "RUN_SIMPLIFY") {
   }
   if (status && (status.processing || status.retrying)) {
     watchProcessing();
+    return;
+  }
+  if (status && status.failed) {
+    setState("error", status.failStatus);
     return;
   }
   setState("error");
@@ -307,7 +329,7 @@ async function syncFromTab() {
   }
 
   if (status.failed) {
-    setState("error");
+    setState("error", status.failStatus);
     return;
   }
 

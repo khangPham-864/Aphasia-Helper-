@@ -105,7 +105,7 @@ credentials.
 2. Call the selected provider:
    - Mock returns the HTML unchanged.
    - Gemini rewrites the HTML.
-3. Reject empty provider output with HTTP 502.
+3. Reject empty provider output with HTTP 503.
 4. Return `SimplifyResponse` when successful.
 
 ### Provider lifetime
@@ -289,7 +289,7 @@ Missing or empty `text` and unexpected JSON fields return:
 
 ~~~text
 Empty text that reaches the service -> TransformationError 400
-Empty model output                  -> TransformationError 502
+Empty model output                  -> TransformationError 503
                                        "Model response violated schema guardrails."
 ~~~
 
@@ -306,15 +306,25 @@ exception type and message without logging the page HTML, then raises an
 | `TransformationError` | Its own status code | Its own `detail` |
 | Timeout: `TimeoutError`, class name containing `Timeout`, or message containing `"timeout"` | **504** | `"The transformation provider timed out."` |
 | Connection: `APIConnectionError`, `ConnectError`, or message containing `"connect"` or `"unreachable"` | **503** | `"The transformation provider could not be reached."` |
-| `google.genai.errors.APIError` | **502** | `"The transformation provider returned an unusable response."` |
+| `google.genai.errors.APIError` | **503** | `"The transformation provider returned an unusable response."` |
 | Everything else | **500** | `"An unexpected error occurred while reshaping the text."` |
 
 A missing Gemini key or unsupported `LLM_PROVIDER` normally does not reach
 `map_exception()`. Provider construction happens at import time, so either
 problem stops application startup.
 
-The extension currently does not display the backend `detail`. If `fetch`
-fails, it sends `{ "simplified": null }` back to the popup.
+The extension does not display the backend `detail`. On failure
+`background.js` returns `{ "simplified": null, "status": <code> }`. The side
+panel maps that code to one sentence:
+
+- `0` (`fetch` threw) or **502** (nginx cannot reach the backend) → `Cannot connect. Try later.`
+- **503**, **504**, **500**, and rare **400** / **422** → `Cannot make words easier. Try later.`
+- No tab, or no content script → `Cannot read this page. Open another page.`
+
+The app does not emit **502**. Nginx already uses **502** when the backend
+container is down. Gemini `APIError` (quota, high demand, `503 UNAVAILABLE`)
+and a blank model reply are both **503**, so they share the second sentence.
+Docker `Simplification error:` still names the Python exception.
 
 ---
 
@@ -650,7 +660,7 @@ Do this cleanup only after checking imports so unrelated work is not removed.
 - [ ] `POST http://localhost:8080/simplify` returns the
       `{ "simplified": "..." }` response shape.
 - [ ] Invalid request bodies return a non-200 response.
-- [ ] Empty provider output returns HTTP 502.
+- [ ] Empty provider output returns HTTP 503.
 - [ ] The extension uses port 8080, not port 8000.
 - [ ] Host port 8000 remains unpublished in Docker Compose.
 - [ ] No page HTML is written to application or Nginx access logs.

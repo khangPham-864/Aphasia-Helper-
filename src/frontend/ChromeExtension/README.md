@@ -41,7 +41,15 @@ One primary button:
 
 A second, icon-only `Refresh` button (a circular arrow) appears next to the primary button only in the Completed state → `{ type: "REFRESH_SIMPLIFY" }`. It re-simplifies the current page skipping any saved copy, then overwrites that saved copy with the fresh result. Use it when a page has changed and the cached version is out of date.
 
-Status text: `Ready` → `Processing...` → `DONE!`, or the error sentence on failure. Status icons stay in `#iconArea`. The toolbar icon does not change.
+Status text: `Ready` → `Processing...` → `DONE!`, or one of three failure sentences. Status icons stay in `#iconArea`. The toolbar icon does not change. The button stays `Try again` for every failure.
+
+| Sentence | When |
+| --- | --- |
+| `Cannot connect. Try later.` | `fetch` threw (`status` 0), or nginx returned **502** because the backend is down |
+| `Cannot make words easier. Try later.` | The backend answered **503**, **504**, **500**, or a rare **400** / **422** |
+| `Cannot read this page. Open another page.` | No tab, or no content script (`chrome:`, `edge:`, and other blocked pages) |
+
+`busy` and `stale` stay on `Processing...`. Opening the panel on a blocked page stays `Ready` until `Make easy`. A real failure is remembered on that tab (`lastFail` plus `lastFailStatus`) until success, `Show original`, or a page change, so reopening the panel shows the same sentence.
 
 ### Simplification level
 
@@ -97,7 +105,9 @@ POST http://localhost:8080/simplify
 body: { "text": html, "level": 1|2|3 }
 ```
 
-Still one URL. Do not `fetch` from popup or content script. Do not embed API keys.
+Still one URL. Do not `fetch` from popup or content script. Do not embed API keys. Do not read the backend `detail` text.
+
+On failure the worker returns `{ "simplified": null, "status": <code> }` instead of throwing the status away. `0` means `fetch` threw. A 200 body with no `simplified` string is returned as `status` 500. Success has no `status`.
 
 ### Privacy
 

@@ -19,6 +19,10 @@ class SimplifyRequest(StrictModel):
         le=3,
         description="Simplification intensity. 1 is least simplify, 3 is most simplify.",
     )
+    provider: str = Field(
+        default="gemini",
+        description="The target LLM provider to use (e.g. gemini, openai, mock)",
+    )
 
 
 class SimplifyResponse(StrictModel):

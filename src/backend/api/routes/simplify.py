@@ -10,7 +10,6 @@ from services.simplification_service import SimplificationService
 logger = logging.getLogger("uvicorn.error")
 
 router = APIRouter()
-_simplification_service = SimplificationService(get_llm_provider())
 
 
 @router.post(
@@ -25,7 +24,11 @@ async def simplify_html(payload: SimplifyRequest):
     This endpoint is stateless and does not store user data.
     """
     try:
-        return await _simplification_service.simplify(payload)
+        provider = get_llm_provider(payload.provider)
+        service = SimplificationService(provider)
+        
+        return await service.simplify(payload)
+
     except Exception as e:
         error_status, error_detail = map_exception(e)
         logger.exception("Simplification error: %s: %s", type(e).__name__, str(e))

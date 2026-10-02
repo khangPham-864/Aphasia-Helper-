@@ -179,6 +179,7 @@ async function sweepExpired() {
 
 async function handleSimplify(message) {
   const level = clampLevel(message.level);
+  const provider = message.provider || "gemini";
   const href = cacheUrl(message.url);
   const useCache = href !== null && (await cacheEnabled());
   const force = Boolean(message.force);
@@ -200,7 +201,7 @@ async function handleSimplify(message) {
     res = await fetch(SIMPLIFY_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: message.text, level }),
+      body: JSON.stringify({ text: message.text, level, provider }),
     });
   } catch (err) {
     console.error("Aphasia Helper: backend call failed", err);

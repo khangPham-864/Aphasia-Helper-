@@ -1,35 +1,29 @@
-import json
-
+import re
 from openai import AsyncOpenAI
 
-from contracts.transformation import (
-    ModelTransformationOutput,
-    TransformationRequest,
-)
-from prompts.simplification import SYSTEM_PROMPT, USER_PROMPT_TEMPLATE
+from prompts import HTML_USER_PROMPT_TEMPLATE, RULES_BY_LEVEL
 
+def strip_code_fence(text: str) -> str:
+    match = re.match(r"^```(?:html)?\s*\n(.*)\n```$", text.strip(), re.DOTALL)
+    return match.group(1).strip() if match else text.strip()
 
 class OpenAILLMProvider:
-    def __init__(self, api_key: str | None = None):
+    def __init__(self, api_key: str | None = None, model: str | None = None):
         if not api_key:
             raise RuntimeError("OPENAI_API_KEY is not set in environment variables.")
+        self._model = model or "gpt-4o-mini"
         self._client = AsyncOpenAI(api_key=api_key)
 
-    async def transform(
-        self,
-        request: TransformationRequest,
-    ) -> ModelTransformationOutput:
-        source_blocks = [block.model_dump() for block in request.blocks]
-        formatted_input = json.dumps(source_blocks, ensure_ascii=False)
-        user_prompt = USER_PROMPT_TEMPLATE.format(input_text=formatted_input)
+    async def simplify(self, html: str, level: int = 2) -> str:
+        rules = RULES_BY_LEVEL[level]
+        prompt = HTML_USER_PROMPT_TEMPLATE.format(rules=rules, content=html)
 
-        completion = await self._client.beta.chat.completions.parse(
-            model="gpt-4o-mini",
-            temperature=0.1,
+        response = await self._client.chat.completions.create(
+            model=self._model,
             messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
+                {"role": "user", "content": prompt}
             ],
-            response_format=ModelTransformationOutput,
+            temperature=0.1
         )
-        return completion.choices[0].message.parsed
+        
+        return strip_code_fence(response.choices[0].message.content or "")

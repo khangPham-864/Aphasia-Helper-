@@ -324,3 +324,121 @@ button:focus-visible {
 #pinHint[hidden] {
   display: none !important;
 }
+
+#providerLabel {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text);
+}
+
+#providerSelect {
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid var(--muted);
+  background-color: var(--secondary-bg);
+  cursor: pointer;
+}
+
+/* 左上角设置图标 */
+#settingsBtnTopLeft {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 40px;
+  min-height: 40px;
+  padding: 8px;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  z-index: 10;
+}
+
+#settingsBtnTopLeft:hover {
+  color: var(--text);
+  background: rgba(0,0,0,0.05);
+}
+
+#settingsBtnTopLeft[hidden] {
+  display: none !important;
+}
+
+/* 视图控制 */
+#mainView, #settingsView {
+  width: 100%;
+}
+
+#mainView[hidden], #settingsView[hidden] {
+  display: none !important;
+}
+
+/* 设置界面的头部（包含返回按钮） */
+#settingsHeader {
+  display: flex;
+  align-items: center;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+#settingsHeader h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  flex-grow: 1;
+  text-align: center;
+  color: var(--text);
+}
+
+#backBtn {
+  position: absolute;
+  left: -8px; /* 稍微往左靠一点，对齐边距 */
+  width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  background: transparent;
+  color: var(--text);
+  border: none;
+}
+
+#backBtn:hover {
+  background: rgba(0,0,0,0.05);
+}
+
+/* 设置表单组 */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.settings-group label {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.settings-group select {
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 8px;
+  border: 2px solid var(--muted);
+  background-color: var(--secondary-bg);
+  color: var(--text);
+  cursor: pointer;
+  appearance: auto; /* 保证不同系统下有下拉箭头 */
+}
+
+.settings-group select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.settings-desc {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}

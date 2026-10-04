@@ -1,6 +1,11 @@
 // Popup UI only. Never fetch the gateway. Sends messages to the content script
 // on the active tab for simplify / restore / status.
 
+const mainView = document.getElementById("mainView");
+const settingsView = document.getElementById("settingsView");
+const settingsBtnTopLeft = document.getElementById("settingsBtnTopLeft");
+const backBtn = document.getElementById("backBtn");
+
 const iconReady = document.getElementById("iconReady");
 const iconSpinner = document.getElementById("iconSpinner");
 const iconDone = document.getElementById("iconDone");
@@ -14,6 +19,7 @@ const autoSimplifyToggle = document.getElementById("autoSimplifyToggle");
 const autoSimplifyValue = document.getElementById("autoSimplifyValue");
 const cachePagesToggle = document.getElementById("cachePagesToggle");
 const cachePagesValue = document.getElementById("cachePagesValue");
+const providerSelect = document.getElementById("providerSelect");
 
 const LABEL_MAIN = "Make easy";
 const LABEL_RESTORE = "Show original";
@@ -25,12 +31,15 @@ const STATUS_SERVER = "Cannot connect. Try later.";
 const STATUS_LLM = "Cannot make words easier. Try later.";
 const STATUS_PAGE = "Cannot read this page. Open another page.";
 
+
+
 function messageForFailure(code) {
   if (code === "page") return STATUS_PAGE;
   if (code === 0 || code === 502) return STATUS_SERVER;
   return STATUS_LLM;
 }
 
+let llmProvider = "gemini"; 
 let currentState = "ready";
 let autoSimplify = false;
 let simplifyLevel = 2;
@@ -160,10 +169,15 @@ async function loadPrefs() {
     autoSimplify: false,
     simplifyLevel: 2,
     cachePages: true,
+    llmProvider: "gemini" 
   });
   autoSimplify = Boolean(stored.autoSimplify);
   simplifyLevel = clampLevel(stored.simplifyLevel);
   cachePages = Boolean(stored.cachePages);
+  llmProvider = stored.llmProvider;
+  
+  if (providerSelect) providerSelect.value = llmProvider;
+  
   renderAutoSimplify();
   renderCachePages();
   renderLevel();
@@ -349,6 +363,42 @@ async function updatePinHint() {
   } catch (_err) {
     pinHint.hidden = true;
   }
+}
+
+// ----------------------------------------
+// logic for switching between main view and settings view, and handling model selection changes
+// ----------------------------------------
+
+// click settings button to show settings view
+if (settingsBtnTopLeft) {
+  settingsBtnTopLeft.addEventListener("click", () => {
+    mainView.hidden = true;
+    settingsBtnTopLeft.hidden = true; 
+    settingsView.hidden = false;
+  });
+}
+
+// click back button to return to main view
+if (backBtn) {
+  backBtn.addEventListener("click", () => {
+    settingsView.hidden = true;
+    mainView.hidden = false;
+    settingsBtnTopLeft.hidden = false;
+  });
+}
+
+// listen for model selection change
+if (providerSelect) {
+  providerSelect.addEventListener("change", async (e) => {
+    llmProvider = e.target.value;
+    if (chrome.storage && chrome.storage.local) {
+      await chrome.storage.local.set({ llmProvider });
+      // clear cache after switching model to prevent old model's cache from interfering with new model's response
+      chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
+        void chrome.runtime.lastError;
+      });
+    }
+  });
 }
 
 simplifyBtn.addEventListener("click", () => {

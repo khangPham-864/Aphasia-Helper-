@@ -23,7 +23,7 @@ const STORE = "pages";
 // A simplified page measures ~31 KB in tests/evidence, so 100 entries is
 // roughly 3 MB. The cap is about staleness and tidiness, not disk space.
 const CACHE_LIMIT = 100;
-const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 let dbPromise = null;
 
@@ -179,6 +179,7 @@ async function sweepExpired() {
 
 async function handleSimplify(message) {
   const level = clampLevel(message.level);
+  const provider = message.provider || "gemini";
   const href = cacheUrl(message.url);
   const useCache = href !== null && (await cacheEnabled());
   const force = Boolean(message.force);
@@ -195,18 +196,28 @@ async function handleSimplify(message) {
   }
 
   // if not then call the backend to simplify
-  const res = await fetch(SIMPLIFY_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: message.text, level }),
-  });
+  let res;
+  try {
+    res = await fetch(SIMPLIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: message.text, level, provider }),
+    });
+  } catch (err) {
+    console.error("Aphasia Helper: backend call failed", err);
+    return { simplified: null, status: 0 };
+  }
 
   if (!res.ok) {
-    throw new Error("Gateway returned HTTP " + res.status);
+    console.error(
+      "Aphasia Helper: backend call failed",
+      "Gateway returned HTTP " + res.status
+    );
+    return { simplified: null, status: res.status };
   }
 
   const data = await res.json();
-  if (!data || !data.simplified) return { simplified: null };
+  if (!data || !data.simplified) return { simplified: null, status: 500 };
 
   // once simplified put it into the cache
   if (useCache) {
@@ -226,7 +237,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .then(sendResponse)
       .catch((err) => {
         console.error("Aphasia Helper: backend call failed", err);
-        sendResponse({ simplified: null });
+        sendResponse({ simplified: null, status: 500 });
       });
     return true; // required: keeps the message channel open for the async response
   }

@@ -81,8 +81,6 @@ The extension can use either of these runtime modes:
 | **Docker** | `http://localhost:8080/simplify` | Extension → Nginx → FastAPI |
 | **Local Python** | `http://localhost:8080/simplify` | Extension → FastAPI directly |
 
-There is no `DemoProgram.py` hop in either mode.
-
 > **Choose one mode at a time.** Both modes use host port `8080`, so Docker and
 > local Uvicorn cannot listen on that port at the same time.
 

@@ -195,11 +195,8 @@ async function saveCachePages(value) {
   renderCachePages();
   if (!chrome.storage || !chrome.storage.local) return;
   await chrome.storage.local.set({ cachePages });
-  if (cachePages) return;
-  // Turning it Off should not leave saved pages sitting on disk.
-  chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
-    void chrome.runtime.lastError;
-  });
+  // Turning it Off only stops reads and writes (background.js checks
+  // cachePages). Saved pages are kept, so turning it back On restores them.
 }
 
 async function saveSimplifyLevel(value) {
@@ -393,10 +390,8 @@ if (providerSelect) {
     llmProvider = e.target.value;
     if (chrome.storage && chrome.storage.local) {
       await chrome.storage.local.set({ llmProvider });
-      // clear cache after switching model to prevent old model's cache from interfering with new model's response
-      chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
-        void chrome.runtime.lastError;
-      });
+      // The cache is keyed by href + level only, so it is shared across
+      // providers and is not cleared when the model changes.
     }
   });
 }

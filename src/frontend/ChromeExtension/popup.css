@@ -442,3 +442,61 @@ button:focus-visible {
   font-size: 14px;
   color: var(--muted);
 }
+
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 30;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  background: #fff;
+  color: #1a1a1a;
+  border: 1px solid #767676;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.level-tip {
+  display: flex;
+}
+
+.level-tip-left[data-tip]:hover::after,
+.level-tip-left[data-tip]:focus-visible::after {
+  left: 0;
+  transform: none;
+}
+
+.level-tip-right[data-tip]:hover::after,
+.level-tip-right[data-tip]:focus-visible::after,
+#autoSimplifyToggle[data-tip]:hover::after,
+#autoSimplifyToggle[data-tip]:focus-visible::after,
+#cachePagesToggle[data-tip]:hover::after,
+#cachePagesToggle[data-tip]:focus-visible::after,
+#refreshBtn[data-tip]:hover::after,
+#refreshBtn[data-tip]:focus-visible::after {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+#settingsBtnTopLeft[data-tip]:hover::after,
+#settingsBtnTopLeft[data-tip]:focus-visible::after,
+#backBtn[data-tip]:hover::after,
+#backBtn[data-tip]:focus-visible::after {
+  top: calc(100% + 6px);
+  bottom: auto;
+  left: 0;
+  transform: none;
+}

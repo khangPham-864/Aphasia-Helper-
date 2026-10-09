@@ -84,15 +84,28 @@ WHAT_MAY_BE_CUT = (
     "Removing content is never a reason to remove protected information. "
 )
 
+NO_NEW_INFORMATION = (
+    "NO NEW INFORMATION. "
+    "Do not add any new information, external facts, or commentary that is not "
+    "present in the original source page. "
+)
+
+ORIGINAL_LANGUAGE = (
+    "ORIGINAL LANGUAGE. "
+    "You must maintain the exact original language of the source text. If the "
+    "original page is in Chinese, the output must be in Chinese. If the original "
+    "page is in English, the output must be in English. Never translate the content. "
+)
+
 OUTPUT_AND_CONSISTENCY = (
     "CONSISTENCY. "
     "Follow these rules exactly. Do not add creative changes of your own. "
     "The same source page must produce the same structure every time. "
-    "LINKS. Keep every link and its destination unchanged. Do not remove links. "
-    "Remove the underline from links and place a small icon before the link text "
-    "instead. "
-    "ICONS. Use this fixed set and no others, so the same kind of information always "
-    "looks the same on every website: "
+    "LINKS AND ICONS. Keep every link and its destination unchanged. Do not remove links. "
+    "You must add more icons. Replace pure text links with clear icons or pictures to aid "
+    "understanding for users with aphasia. If text must be kept for a link, place a highly "
+    "visible icon before the link text. "
+    "Use this fixed set and no others for categories: "
     "phone number and calls, email, street address and places, dates, times and "
     "opening hours, money and prices, warnings and things not allowed, transport, "
     "and links. Use one icon per category, always the same one. Do not add decorative "
@@ -104,6 +117,8 @@ SHARED_RULES = (
     PROTECTED_FACTS
     + NO_GENERALISING
     + WHAT_MAY_BE_CUT
+    + NO_NEW_INFORMATION
+    + ORIGINAL_LANGUAGE
     + OUTPUT_AND_CONSISTENCY
 )
 
@@ -127,12 +142,17 @@ HTML_RULES_1 = SHARED_RULES + (
     "CONTENT. Keep everything protected above, and keep everything the reader needs to "
     "complete their task. Remove everything else, including background explanation, "
     "history, and any detail that is interesting but not needed to act. "
-    "LAYOUT. You may reorganise the page substantially. Put each separate piece of "
-    "information in its own visible card or box. Give every card a short heading of "
-    "three words or fewer. Group related information together. Put contact details, "
-    "opening hours and key links in one clearly marked section. Use the largest body "
-    "text of the three levels. Make buttons and links large and square rather than "
-    "long and thin, so they are easy to press on a touch screen. "
+    "LAYOUT. You may reorganise the page substantially. Use a single-column (one-column) layout. "
+    "Do not place content densely side-by-side. Place elements in the middle of the page with "
+    "ample white space around them to create an 'island' effect, reducing visual pressure. "
+    "Significantly increase the line spacing and the margin/padding between different sections. "
+    "Put each separate piece of information in its own visible card or box. Give every card "
+    "a short heading of three words or fewer. Group related information together. Put contact "
+    "details, opening hours and key links in one clearly marked section. "
+    "VISUAL HINTS. If the page contains foldable or hidden sections, you must design clear "
+    "visual signals or hints so the user knows important information is hidden there. "
+    "Use the largest body text of the three levels. Make buttons and links large and square "
+    "rather than long and thin, so they are easy to press on a touch screen. "
 )
 
 
@@ -153,11 +173,13 @@ HTML_RULES_2 = SHARED_RULES + (
     "CONTENT. Keep most of the detail from the source page. Simplify how it is "
     "written rather than reducing how much is there. Remove only content that does "
     "not serve the reader's task. "
-    "LAYOUT. You may reorganise moderately where this makes information easier to "
-    "find. Keep the general structure of the source page where that structure is "
-    "already clear. Separate distinct pieces of information visibly. Use body text "
-    "larger than the source page. Make buttons and links large enough to press "
-    "easily on a touch screen. "
+    "LAYOUT. You may reorganise moderately where this makes information easier to find. "
+    "Keep the general structure of the source page, but enforce a single-column layout "
+    "to reduce visual clutter. Place distinct pieces of information in separated 'islands' "
+    "with ample white space, increased line spacing, and wide margins between sections. "
+    "VISUAL HINTS. Provide clear visual hints/signals for any foldable or hidden content. "
+    "Separate distinct pieces of information visibly. Use body text larger than the source "
+    "page. Make buttons and links large enough to press easily on a touch screen. "
 )
 
 
@@ -179,11 +201,14 @@ HTML_RULES_3 = SHARED_RULES + (
     "CONTENT. Keep almost all of the information from the source page. This level "
     "loses the least content of the three. Remove only clear advertising and "
     "promotion of unrelated products or events. "
-    "LAYOUT. Keep the structure of the source page wherever possible. Change the "
-    "layout only where the existing presentation creates a clear problem for someone "
-    "who finds reading difficult. Use body text larger than the source page and a "
-    "cleaner, less crowded layout, even though the wording changes least at this "
-    "level. Make buttons and links large enough to press easily on a touch screen. "
+    "LAYOUT. Keep the structure of the source page wherever possible, but transition "
+    "dense side-by-side content into a cleaner single-column layout. Provide ample "
+    "white space around elements, increase line spacing, and add clear margins between "
+    "sections to reduce a crammed appearance. "
+    "VISUAL HINTS. Include explicit visual hints or signals for any foldable or hidden information. "
+    "Use body text larger than the source page and a cleaner, less crowded layout, even "
+    "though the wording changes least at this level. Make buttons and links large enough "
+    "to press easily on a touch screen. "
 )
 
 
@@ -205,5 +230,5 @@ RULES_BY_LEVEL = {
 HTML_USER_PROMPT_TEMPLATE = (
     "Given the attached HTML, convert it to an aphasia-friendly form using these rules. "
     "Your response should be only HTML, with no commentary or preamble. "
-    "{rules}.\n\n{content}"
+    "{rules}\n\n{content}"
 )

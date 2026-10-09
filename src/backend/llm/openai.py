@@ -1,7 +1,6 @@
 import re
 from openai import AsyncOpenAI
 
-# 引入你们现在的系统提示词和等级规则
 from prompts import HTML_USER_PROMPT_TEMPLATE, RULES_BY_LEVEL
 
 def strip_code_fence(text: str) -> str:
@@ -16,11 +15,9 @@ class OpenAILLMProvider:
         self._client = AsyncOpenAI(api_key=api_key)
 
     async def simplify(self, html: str, level: int = 2) -> str:
-        # 获取对应等级的规则 (和 Gemini 逻辑完全一致)
         rules = RULES_BY_LEVEL[level]
         prompt = HTML_USER_PROMPT_TEMPLATE.format(rules=rules, content=html)
 
-        # 调用 OpenAI 的 Chat Completions API
         response = await self._client.chat.completions.create(
             model=self._model,
             messages=[

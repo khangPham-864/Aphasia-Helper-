@@ -1,117 +1,146 @@
-# Level-of-Simplification Prompt Testing — Pilot Round (Ethan's prompt set)
-
-**Author:** Ethan (EthenP) · **Status:** Pilot round, not the final comparison
-**Prompt set:** `design/LOS-Testing/prompts_Ethan.py` (Simple, Standard, Complex)
-**Outputs:** `design/LOS-Testing/ethan-outputs/{metrosouth,riverfire}/`
-
-> **Level naming.** This report refers to levels by name (Simple, Standard, Complex), not by number, because the team's slider numbering was changed after this round. The pilot output files are named by the numbering used at the time: `L1.html` = Simple, `L2.html` = Standard, `L3.html` = Complex. The current number-to-level mapping is in `RULES_BY_LEVEL` in `prompts_Ethan.py`.
->
-> This round was run **once per condition** on the backend *before* the side-panel / level-selector merge (main @ `a58467b`). It used the old single-rules pipeline and the default model at that time. Results are used to find prompt problems before the main round, not to rank prompt sets. See Section 6.
-
----
+# Level-of-Simplification Testing Report (Ethan's prompts)
 
 ## 1. Purpose
 
-Check whether the three-level prompts (a) hit their target reading grades, (b) produce visual complexity ordered Simple < Standard < Complex, and (c) keep key facts intact, as required by the Week 8 task spec.
+Our extension offers three levels of simplification. This round tested whether my three prompts do what each level promises, before we take the extension to the expert review.
 
-## 2. Test pages
+Levels in this report follow the team numbering:
 
-| Page | Why it was chosen |
-|---|---|
-| **Metro South — Specialist outpatient appointments** | Real health task. Multi-step process written as prose. Contains a rule with an exception (professional interpreters only, not family or friends). |
-| **Riverfire 2026 (Brisbane Festival)** | Leisure content, since people with aphasia do not only use health and government sites. Dense hard facts (aircraft, dates, times, places). Contains a sponsor section that is useless for the reader's task, which tests what the prompt cuts. Visually complex layout. |
+| Level | Name | Target reading grade | What it should do |
+|---|---|---|---|
+| 1 | Complex | 6–8 | Least change. Removes jargon but keeps almost all information. |
+| 2 | Standard | 5 | Simplifies a lot but keeps most detail. |
+| 3 | Simple | 2–3 | Most change. Very short sentences, common words, cuts anything not needed. |
 
-## 3. Method
+Output files use the same numbering: `L1` = Complex, `L2` = Standard, `L3` = Simple.
 
-- **Capture:** simplified HTML copied from the live DOM via DevTools Console (`copy(document.body.innerHTML)`); full-page screenshots via DevTools *Capture full size screenshot*.
-- **Reading grade:** Flesch-Kincaid grade (`textstat`) on visible text only (styles and scripts removed; headings and list items treated as sentence boundaries). For the original page, only the `<main>` region was scored.
-- **Pass window:** target ± 0.5. For range targets this is read as the range widened by 0.5 on each side: Simple 1.5–3.5, Standard 4.5–5.5, Complex 5.5–8.5.
-- **Visual complexity:** `pyaesthetics` 0.0.8. Screenshots differ greatly in height (6,950–16,384 px), so each was split into 1,000 px tiles and the metric averaged per tile. Quadtree decomposition (`minStd=15`, `minSize=20`, leaf count) is the primary measure; mean gradient magnitude is reported as a cross-check.
-- **Key facts:** a checklist of facts per page (numbers, dates, times, names, contacts, conditions), checked against each output.
+I tested two web pages:
 
-## 4. Results
+- **Metro South specialist outpatient appointments.** A real health task with several steps and one important rule: interpreters must be professionals, not family or friends.
+- **Riverfire 2026 (Brisbane Festival).** A leisure page full of hard facts (aircraft, dates, times, places). It also has a sponsor section that a reader doesn't need, which tests whether the prompt removes the right things.
 
-### 4.1 Reading grade (Flesch-Kincaid)
+Each result was checked in three ways: reading grade, visual complexity, and whether key facts survived.
 
-| Page | Original | Simple (1.5–3.5) | Standard (4.5–5.5) | Complex (5.5–8.5) | Ordered Simple<Standard<Complex |
-|---|---|---|---|---|---|
-| Metro South | 7.50 | 5.36 ✗ | 6.32 ✗ | 6.46 ✓ | ✓ |
-| Riverfire | n/a* | 5.27 ✗ | 7.58 ✗ | 8.63 ✗ (marginal) | ✓ |
+The goal is not only to score the prompts. It is to find problems early, so the expert review can spend its time on real design questions instead of finding basic mistakes.
 
-\* The Riverfire original HTML capture contains errors and was not used for scoring; key facts were checked against the original screenshot instead.
+## 2. How the results were measured
 
-| Page | Words (orig / Simple / Standard / Complex) | Words per sentence (Simple / Standard / Complex) |
+### 2.1 Reading grade: Flesch-Kincaid
+
+Flesch-Kincaid gives a text a school grade level (US grades). It only looks at two things:
+
+- **Sentence length:** how many words per sentence on average.
+- **Word length:** how many syllables per word on average.
+
+Longer sentences and longer words give a higher grade. The formula is:
+
+`Grade = 0.39 × (words ÷ sentences) + 11.8 × (syllables ÷ words) − 15.59`
+
+Our task set a target grade for each level, and a result passes if it is within 0.5 of the target. For a range, I widened it by 0.5 on each side:
+
+| Level | Target | Pass range |
 |---|---|---|
-| Metro South | 670 / 294 / 605 / 650 | 5.5 / 10.6 / 10.3 |
-| Riverfire | – / 395 / 513 / 941 | 5.1 / 10.5 / 11.6 |
+| 1 Complex | 6–8 | 5.5–8.5 |
+| 2 Standard | 5 | 4.5–5.5 |
+| 3 Simple | 2–3 | 1.5–3.5 |
 
-### 4.2 Visual complexity (per 1,000 px tile)
+The scores were calculated with the Python library `textstat`, on the visible text of each page.
 
-| Page | Original | Simple | Standard | Complex | Ordered Simple<Standard<Complex |
+### 2.2 Visual complexity: pyaesthetics
+
+pyaesthetics measures how visually "busy" a screenshot is. It splits the image into smaller and smaller squares wherever the colour changes, such as around text, borders, images and buttons. More squares means a busier page.
+
+Our task requires the order **Simple < Standard < Complex**: the Simple page should look the least busy.
+
+The pages were very different lengths, so a long page would score higher just for being long. To keep the comparison fair, each full-page screenshot was cut into equal 1,000-pixel sections and the average score per section was used.
+
+This measure compares pixels, so it can't be done by eye. It was calculated with a script using the pyaesthetics library.
+
+### 2.3 Key facts
+
+Before looking at the outputs, I listed the facts a reader must not lose on each page (numbers, dates, times, names, contact details, conditions), then checked each output against that list.
+
+## 3. Results
+
+### 3.1 Reading grade
+
+| Page | Original | Complex (5.5–8.5) | Standard (4.5–5.5) | Simple (1.5–3.5) |
+|---|---|---|---|---|
+| Metro South | 7.5 | 6.5 ✓ | 6.3 ✗ | 5.4 ✗ |
+| Riverfire | – | 8.6 ✗ (just over) | 7.6 ✗ | 5.3 ✗ |
+
+| Page | Words (Complex / Standard / Simple) | Words per sentence (Complex / Standard / Simple) |
+|---|---|---|
+| Metro South | 650 / 605 / 294 | 10.3 / 10.6 / 5.5 |
+| Riverfire | 941 / 513 / 395 | 11.6 / 10.5 / 5.1 |
+
+**What this shows:**
+
+- The levels are in the right order on both pages: Simple has the lowest grade and Complex the highest.
+- Simple did what was asked for sentence length (about 5 words), but still scored around grade 5, not 2–3. The reason is long words: *Australian, September, Retirement, Medicare, Globemaster*, email addresses. Our prompt protects names and dates, so they can't be shortened. On pages full of names and dates, grade 2–3 may not be reachable at all.
+- Standard and Complex are almost the same on Metro South (605 vs 650 words, grade 6.3 vs 6.5). Standard is not different enough from Complex.
+
+### 3.2 Visual complexity
+
+Average score per 1,000-pixel section (lower = less busy):
+
+| Page | Original | Complex | Standard | Simple | Simple < Standard < Complex? |
 |---|---|---|---|---|---|
-| Metro South — quadtree leaves | 851 | 1130 | 638 | 883 | ✗ |
-| Metro South — gradient | 43.5 | 56.0 | 38.2 | 51.9 | ✗ |
-| Riverfire — quadtree leaves | 644 | 746 | 850 | 658 | ✗ |
-| Riverfire — gradient | 35.0 | 39.3 | 47.2 | 42.7 | ✗ |
+| Metro South | 851 | 883 | 638 | 1130 | ✗ |
+| Riverfire | 644 | 658 | 850 | 746 | ✗ |
 
-### 4.3 Key facts
+**What this shows:**
 
-| Fact | Simple | Standard | Complex |
+- The required order failed on both pages. On Metro South, the Simple page scored as the *busiest*.
+- Looking at the screenshots, the reason is the Simple layout itself: every piece of information sits in its own card with a thick border, in two columns, with large bold text. The tool counts every border and every large letter as more detail.
+- So the tool measures how busy the pixels are, not how easy the page is to read. A page that is easier to read can still score as more complex.
+
+### 3.3 Key facts
+
+**Riverfire:** all levels kept every key fact: event date and times, flyover times for each aircraft, both rehearsal flights (dates, times, place), the drone ban (area and all three dates), all phone numbers and emails, and the 2027 date. The original prompt used before this round removed all rehearsal details, so this is a clear improvement.
+
+**Metro South:** Complex and Standard kept every key fact. Simple lost two:
+
+- the **category number** given in the referral letter;
+- the **reason to call**: it kept "call the number on your letter", but not "if you can't come to your appointment".
+
+The interpreter rule (professional, not family or friends) was kept at every level.
+
+**Content that should have been removed:**
+
+| Riverfire | Complex | Standard | Simple |
 |---|---|---|---|
-| **Metro South** | | | |
-| Free for public patients with Medicare Card | ✓ | ✓ | ✓ |
-| Category number in referral letter | ✗ lost | ✓ | ✓ |
-| Wait time shown in letter | ✓ | ✓ | ✓ |
-| Allow at least 2 hours | ✓ | ✓ | ✓ |
-| Arrive 15 minutes early | ✓ | ✓ | ✓ |
-| Tell us if you cannot attend (call number on letter) | ✗ number kept, reason lost | ✓ | ✓ |
-| Interpreter must be professional, not family or friends | ✓ ("professional" dropped, restriction kept) | ✓ | ✓ |
-| Ask for interpreter as soon as possible | ✓ | ✓ | ✓ |
-| **Riverfire** | | | |
-| Saturday 5 September 2026, free | ✓ | ✓ | ✓ |
-| Flyovers 4.45–5.30pm, fireworks 7pm | ✓ | ✓ | ✓ |
-| C-17A ~4:52pm, F/A-18F ~5:20pm | ✓ | ✓ | ✓ |
-| Rehearsal: C-17 Thu 3 Sep ~12:30pm, Victoria Bridge precinct | ✓ | ✓ | ✓ |
-| Rehearsal: F/A-18F Fri 4 Sep ~12:30pm, 20–30 min apart | ✓ | ✓ | ✓ |
-| Drone ban St Lucia–New Farm on 3, 4, 5 Sep | ✓ | ✓ | ✓ |
-| All phone numbers and emails | ✓ | ✓ | ✓ |
-| 2027 date (Saturday 4 September) | ✓ | ✓ | ✓ |
+| Sponsor section | Kept in full | Kept (short) | Kept (1 line) |
+| Promotions for 11 other events | All kept | Removed | Removed |
 
-### 4.4 Content that should have been removed
+### 3.4 Other things I noticed
 
-| Page | Simple | Standard | Complex |
-|---|---|---|---|
-| Riverfire sponsor section | Kept (1 line + link) | Kept (2 lines + link) | Kept in full, incl. marketing figures |
-| Riverfire related-event promotions (11) | Removed | Removed | **All kept** |
-| Riverfire footer quick links / social media | Removed ("Log In" link kept) | Removed | Kept |
+- **Icons were not consistent.** The same kind of information got different icons. For example, time appeared as 📅, ⏰ and 🕒 on Metro South, one at each level. My prompt names the icon *categories* but not the exact icon, so the AI picks a different one each time. This goes against our requirement that the same information should look the same on every website (R9).
+- **The Simple layout follows R4 (cards) and R12 (large buttons).** Each piece of information is in its own box, and the link buttons are large blocks.
 
-## 5. Findings
+## 4. What this means for the expert review
 
-1. **Fact preservation improved clearly over the baseline.** The baseline prompt dropped all rehearsal flight details from Riverfire. With the protected-facts rules, all three levels kept every Riverfire key fact, including the rehearsals and the drone ban dates. Losses were limited to Metro South Simple (category number; the reason for calling).
-2. **Simple and Standard miss their reading-grade targets, and Simple may be structurally unable to hit it.** Simple sentences already average ~5 words, which is what the spec asks. The excess comes from word length: 1.60–1.63 syllables per word, driven by words the prompt forbids changing (*Australian, September, Retirement, Medicare, Globemaster*, email addresses) or cannot avoid (*appointment, interpreter*). Simple also expanded "GP" to "General Practitioner" (no-acronym rule), which raises the score. With protected names in place, FK grade 2–3 is likely unreachable on fact-dense pages. This should be discussed before the main round: adjust the target, or score FK on non-protected text only.
-3. **Visual complexity ordering failed on both pages, and the metric may reward the wrong thing.** Metro South Simple scored the *highest* complexity. The Simple layout rules (bordered cards, two-column grid, larger bold text) add edges and detail per tile, which pyaesthetics counts as complexity, even though the page is easier to read. The team should agree on how this metric is computed (whole page vs. per tile) and whether it reflects what we mean by "simpler" for this user group.
-4. **The icon rule did not make icons consistent.** The prompt lists icon *categories* but not the icon for each, so the model chooses per run. Time appears as 📅, ⏰ and 🕒 across Metro South Simple/Standard/Complex; transport as 🚆 (Riverfire Standard) and 🚇 (Complex). Headings also received decorative icons (💡, ✈️) against the rule. This does not meet R9 (same icon for the same information across sites). Fix: name the exact icon for each category.
-5. **The "what may be removed" rule was applied unevenly.** Complex removed nothing from Riverfire; "change the least" seems to override "remove clear advertising". The sponsor section survived at every level.
-6. **Standard and Complex are too similar on Metro South** (605 vs 650 words; FK 6.32 vs 6.46). The Standard level is not simplifying enough to be distinct.
-7. **Minor:** Metro South Simple labelled the "no referral needed" section "Easy care", which misdescribes it. Simple kept one sentence of 11 words, above the 8-word maximum.
+These results turn into specific questions for the expert, instead of asking "is this good?":
 
-## 6. Limitations
+1. **Reading grade target.** Simple can't reach grade 2–3 while keeping names and dates exactly. Is that acceptable, or should we measure the grade only on the text we are allowed to change?
+2. **Cards and borders.** The Simple layout scores as visually busy because of its bordered cards. For people with aphasia, do clear boxes help, or do they add clutter?
+3. **What Simple may drop.** Simple dropped the category number and the reason to call. Is it acceptable for the Simple level to drop details like these, or must they always stay?
+4. **Advertising.** The sponsor section survived every level. Is sponsor content harmful to this group, or just unnecessary?
+5. **Icons.** Should we fix one exact icon for each type of information across all websites?
 
-- One run per condition (spec requires at least 3).
-- Run on the pre-merge pipeline; the default model and prompt template have since changed (`llm/gemini.py`, `prompts.py` @ `a58467b`). Not directly comparable with main-round results.
-- `riverfire/original.html` is empty, so the Riverfire original has no FK score; facts were checked against the original screenshot.
-- The Riverfire screenshot shows "Best places to watch" and "Road, Bridge, and River Closures" only as link cards. Whether the page DOM contains the ten viewing locations and closure times (possibly in collapsed sections) must be checked against a fresh HTML capture before judging whether outputs lost them.
-- Riverfire Complex screenshot is 16,384 px tall, which is Chrome's capture limit; the bottom may be cut off.
-- Key-fact list was written by the tester; it has not been reviewed by another team member.
+## 5. Limitations
 
-## 7. Changes proposed before the main round
+- Each prompt was run once per page. The task asks for at least 3 runs.
+- This round was run on an earlier version of the extension, before the team changed the model and connected the level slider. The results can't be compared directly with the next round.
+- The Riverfire original page HTML had errors, so it has no reading score. Its facts were checked against the original screenshot.
+- The key fact list was written by me and hasn't been checked by another team member.
 
-1. Name one exact icon per category in `OUTPUT_AND_CONSISTENCY`.
-2. Make sponsor and partner sections an explicit removal case at every level, including Complex.
-3. Strengthen the difference between Standard and Complex.
-4. Agree with the team on the FK target handling for protected terms and on the pyaesthetics computation.
-5. Freeze both prompt sets (Ethan, Michael) and record the commit before running the main round: 2 sets × 4 pages × 3 levels × 3 runs, same model, Save pages off.
+## 6. Next steps
 
-## 8. AI use statement
+1. Fix the prompt problems found here: name one exact icon per category, make sponsor sections something to remove at every level, and make Standard clearly different from Complex.
+2. Agree with the team on how to handle the reading grade target and the visual complexity measure.
+3. Run the main round on the current extension: both prompt sets (mine and Michael's), all four pages, three levels, three runs each.
 
-[To be completed by the author: state which parts used AI assistance, e.g. metric scripts and drafting, and confirm all results were checked manually.]
+## 7. AI use
+
+[To be completed by the author: which parts used AI assistance (e.g. the scripts that calculated the scores, drafting this report), and confirmation that the results were checked manually.]

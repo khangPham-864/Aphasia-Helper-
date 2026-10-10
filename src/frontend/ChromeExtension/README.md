@@ -41,13 +41,14 @@ One primary button:
 
 A second, icon-only `Refresh` button (a circular arrow) appears next to the primary button only in the Completed state → `{ type: "REFRESH_SIMPLIFY" }`. It re-simplifies the current page skipping any saved copy, then overwrites that saved copy with the fresh result. Use it when a page has changed and the cached version is out of date.
 
-Status text: `Ready` → `Processing...` → `DONE!`, or one of four failure sentences. Status icons stay in `#iconArea`. The toolbar icon does not change. The button stays `Try again` for every failure.
+Status text: `Ready` → `Processing...` → `DONE!`, or one of five failure sentences. Status icons stay in `#iconArea`. The toolbar icon does not change. The button stays `Try again` for every failure.
 
 | Sentence | When |
 | --- | --- |
 | `Cannot connect. Try later.` | `fetch` threw (`status` 0), or nginx returned **502** because the backend is down |
 | `Cannot make words easier. Try later.` | The backend answered **503**, **504**, **500**, or a rare **400** / **422** |
 | `Cannot read this page. Open another page.` | No tab, or no content script (`chrome:`, `edge:`, and other blocked pages) |
+| `This app cannot be made easy. Try a normal web page.` | The URL is on `BLOCKED_SITES` (`status` `"blocked"`) |
 | `This page is too big. You can allow big pages in Settings.` | The body HTML is over `MAX_PAGE_CHARS` and `Allow big pages` is Off (`status` `"too_large"`) |
 
 `busy` and `stale` stay on `Processing...`. Opening the panel on a blocked page stays `Ready` until `Make easy`. A real failure is remembered on that tab (`lastFail` plus `lastFailStatus`) until success, `Show original`, or a page change, so reopening the panel shows the same sentence.
@@ -97,6 +98,14 @@ own scripts. Opened from `background.js` it belongs to `chrome-extension://<id>`
 On `RUN_SIMPLIFY` or auto-run, send the first original `document.body.innerHTML` to the background worker, and replace `document.body.innerHTML` with the returned HTML only on success.
 
 Grabbing `document.body.innerHTML` (not the whole outerHTML) keeps `<head>` intact. This still sends the whole body as one blob.
+
+### Block list (`background.js`)
+
+`BLOCKED_SITES` lists web apps that rebuild their page with script: Gmail, Google Docs / Drive / Calendar / Maps, Outlook, Teams, Office, WhatsApp, Slack, Discord channels, Notion, Figma and Canva editors, and similar. Replacing their body breaks the app and the HTML is mostly UI, so a request is wasted tokens.
+
+- An entry's `host` matches that host and any subdomain. An entry with `paths` blocks only URLs whose path starts with one of them (e.g. `google.com` + `/maps`).
+- The check runs first in `handleSimplify`, before the cache and the size limit, so nothing is read, written or sent. The worker returns `{ "simplified": null, "status": "blocked" }`.
+- There is no override. Auto-Simplify hits the same check, so opening the panel on a blocked page with Auto On shows the message.
 
 ### Page size limit (`background.js`)
 

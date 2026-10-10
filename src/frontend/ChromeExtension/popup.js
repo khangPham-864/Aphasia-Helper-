@@ -33,10 +33,12 @@ const STATUS_SERVER = "Cannot connect. Try later.";
 const STATUS_LLM = "Cannot make words easier. Try later.";
 const STATUS_PAGE = "Cannot read this page. Open another page.";
 const STATUS_TOO_LARGE = "This page is too big. You can allow big pages in Settings.";
+const STATUS_BLOCKED = "This app cannot be made easy. Try a normal web page.";
 
 function messageForFailure(code) {
   if (code === "page") return STATUS_PAGE;
   if (code === "too_large") return STATUS_TOO_LARGE;
+  if (code === "blocked") return STATUS_BLOCKED;
   if (code === 0 || code === 502) return STATUS_SERVER;
   return STATUS_LLM;
 }

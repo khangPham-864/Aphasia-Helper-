@@ -112,6 +112,7 @@ function setState(state, code) {
     showOnlyIcon("ready");
     statusEl.textContent = STATUS_READY;
     simplifyBtn.textContent = LABEL_MAIN;
+    simplifyBtn.dataset.tip = LABEL_MAIN;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);
@@ -123,6 +124,7 @@ function setState(state, code) {
     showOnlyIcon("spinner");
     statusEl.textContent = STATUS_PROCESSING;
     simplifyBtn.textContent = LABEL_MAIN;
+    simplifyBtn.dataset.tip = LABEL_MAIN;
     simplifyBtn.disabled = true;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(true);
@@ -134,6 +136,7 @@ function setState(state, code) {
     showOnlyIcon("done");
     statusEl.textContent = STATUS_DONE;
     simplifyBtn.textContent = LABEL_RESTORE;
+    simplifyBtn.dataset.tip = LABEL_RESTORE;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "restore";
     setPrefsDisabled(false);
@@ -145,6 +148,7 @@ function setState(state, code) {
     showOnlyIcon("error");
     statusEl.textContent = messageForFailure(code);
     simplifyBtn.textContent = LABEL_RETRY;
+    simplifyBtn.dataset.tip = LABEL_RETRY;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);

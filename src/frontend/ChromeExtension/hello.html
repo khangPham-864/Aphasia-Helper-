@@ -6,7 +6,7 @@
   </head>
   <body>
     <!-- 悬浮在左上角的设置按钮 -->
-    <button id="settingsBtnTopLeft" type="button" aria-label="Settings" title="Settings">
+    <button id="settingsBtnTopLeft" type="button" aria-label="Settings" data-tip="Settings">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" stroke-linecap="round" stroke-linejoin="round"/>
@@ -27,16 +27,20 @@
 
       <div id="levelRow">
         <div id="levelIcons" aria-hidden="true">
-          <svg class="level-icon level-icon-most" viewBox="0 0 32 40" width="32" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6 3h13l7 7v27H6V3z" stroke="currentColor" stroke-width="2" />
-            <path d="M19 3v7h7" stroke="currentColor" stroke-width="2" />
-            <path d="M10 20h8M10 26h6" stroke="currentColor" stroke-width="1.5" />
-          </svg>
-          <svg class="level-icon" viewBox="0 0 32 40" width="32" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M6 3h13l7 7v27H6V3z" stroke="currentColor" stroke-width="2" />
-            <path d="M19 3v7h7" stroke="currentColor" stroke-width="2" />
-            <path d="M10 18h12M10 24h12M10 30h12" stroke="currentColor" stroke-width="2" />
-          </svg>
+          <span class="level-tip level-tip-left" data-tip="Least simplified">
+            <svg class="level-icon level-icon-most" viewBox="0 0 32 40" width="32" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 3h13l7 7v27H6V3z" stroke="currentColor" stroke-width="2" />
+              <path d="M19 3v7h7" stroke="currentColor" stroke-width="2" />
+              <path d="M10 20h8M10 26h6" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </span>
+          <span class="level-tip level-tip-right" data-tip="Most simplified">
+            <svg class="level-icon" viewBox="0 0 32 40" width="32" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 3h13l7 7v27H6V3z" stroke="currentColor" stroke-width="2" />
+              <path d="M19 3v7h7" stroke="currentColor" stroke-width="2" />
+              <path d="M10 18h12M10 24h12M10 30h12" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
         </div>
         <div id="levelSliderWrap">
           <div id="levelTicks" aria-hidden="true">
@@ -52,7 +56,7 @@
         <span id="autoSimplifyLabel">Auto</span>
         <div id="autoSimplifyControl">
           <span id="autoSimplifyValue">Off</span>
-          <button id="autoSimplifyToggle" type="button" role="switch" aria-checked="false" aria-labelledby="autoSimplifyLabel autoSimplifyValue">
+          <button id="autoSimplifyToggle" type="button" role="switch" aria-checked="false" aria-labelledby="autoSimplifyLabel autoSimplifyValue" data-tip="Simplify new pages by itself">
             <span class="toggleThumb" aria-hidden="true"></span>
           </button>
         </div>
@@ -62,15 +66,15 @@
         <span id="cachePagesLabel">Save pages</span>
         <div id="cachePagesControl">
           <span id="cachePagesValue">On</span>
-          <button id="cachePagesToggle" type="button" role="switch" aria-checked="true" aria-labelledby="cachePagesLabel cachePagesValue">
+          <button id="cachePagesToggle" type="button" role="switch" aria-checked="true" aria-labelledby="cachePagesLabel cachePagesValue" data-tip="Remember pages you already made easy">
             <span class="toggleThumb" aria-hidden="true"></span>
           </button>
         </div>
       </div>
 
       <div id="actionRow">
-        <button id="simplifyBtn" type="button">Make easy</button>
-        <button id="refreshBtn" type="button" aria-label="Refresh" title="Refresh" hidden>
+        <button id="simplifyBtn" type="button" data-tip="Make easy">Make easy</button>
+        <button id="refreshBtn" type="button" aria-label="Refresh" data-tip="Make this page easy again" hidden>
           <svg class="refresh-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M20 12a8 8 0 1 1-2.7-5.98" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M20 4.5v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -84,7 +88,7 @@
     <!-- ================= 设置视图 (默认隐藏) ================= -->
     <div id="settingsView" hidden>
       <div id="settingsHeader">
-        <button id="backBtn" type="button" aria-label="Back" title="Back">
+        <button id="backBtn" type="button" aria-label="Back" data-tip="Back">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>

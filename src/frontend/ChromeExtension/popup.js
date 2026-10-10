@@ -20,6 +20,8 @@ const autoSimplifyValue = document.getElementById("autoSimplifyValue");
 const cachePagesToggle = document.getElementById("cachePagesToggle");
 const cachePagesValue = document.getElementById("cachePagesValue");
 const providerSelect = document.getElementById("providerSelect");
+const largePagesToggle = document.getElementById("largePagesToggle");
+const largePagesValue = document.getElementById("largePagesValue");
 
 const LABEL_MAIN = "Make easy";
 const LABEL_RESTORE = "Show original";
@@ -30,11 +32,11 @@ const STATUS_DONE = "DONE!";
 const STATUS_SERVER = "Cannot connect. Try later.";
 const STATUS_LLM = "Cannot make words easier. Try later.";
 const STATUS_PAGE = "Cannot read this page. Open another page.";
-
-
+const STATUS_TOO_LARGE = "This page is too big. You can allow big pages in Settings.";
 
 function messageForFailure(code) {
   if (code === "page") return STATUS_PAGE;
+  if (code === "too_large") return STATUS_TOO_LARGE;
   if (code === 0 || code === 502) return STATUS_SERVER;
   return STATUS_LLM;
 }
@@ -44,6 +46,7 @@ let currentState = "ready";
 let autoSimplify = false;
 let simplifyLevel = 2;
 let cachePages = true;
+let allowLargePages = false;
 let processingWatchGen = 0;
 
 function clampLevel(value) {
@@ -86,6 +89,15 @@ function renderCachePages() {
   }
   if (cachePagesToggle) {
     cachePagesToggle.setAttribute("aria-checked", cachePages ? "true" : "false");
+  }
+}
+
+function renderLargePages() {
+  if (largePagesValue) {
+    largePagesValue.textContent = allowLargePages ? "On" : "Off";
+  }
+  if (largePagesToggle) {
+    largePagesToggle.setAttribute("aria-checked", allowLargePages ? "true" : "false");
   }
 }
 
@@ -161,6 +173,7 @@ async function loadPrefs() {
   if (!chrome.storage || !chrome.storage.local) {
     renderAutoSimplify();
     renderCachePages();
+    renderLargePages();
     renderLevel();
     return;
   }
@@ -169,17 +182,20 @@ async function loadPrefs() {
     autoSimplify: false,
     simplifyLevel: 2,
     cachePages: true,
+    allowLargePages: false,
     llmProvider: "gemini" 
   });
   autoSimplify = Boolean(stored.autoSimplify);
   simplifyLevel = clampLevel(stored.simplifyLevel);
   cachePages = Boolean(stored.cachePages);
+  allowLargePages = Boolean(stored.allowLargePages);
   llmProvider = stored.llmProvider;
   
   if (providerSelect) providerSelect.value = llmProvider;
   
   renderAutoSimplify();
   renderCachePages();
+  renderLargePages();
   renderLevel();
 }
 
@@ -195,11 +211,16 @@ async function saveCachePages(value) {
   renderCachePages();
   if (!chrome.storage || !chrome.storage.local) return;
   await chrome.storage.local.set({ cachePages });
-  if (cachePages) return;
-  // Turning it Off should not leave saved pages sitting on disk.
-  chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
-    void chrome.runtime.lastError;
-  });
+  // Turning it Off only stops reads and writes (background.js checks
+  // cachePages). Saved pages are kept, so turning it back On restores them.
+}
+
+async function saveLargePages(value) {
+  allowLargePages = Boolean(value);
+  renderLargePages();
+  if (!chrome.storage || !chrome.storage.local) return;
+  await chrome.storage.local.set({ allowLargePages });
+  // background.js reads this on every simplify, so no message is needed.
 }
 
 async function saveSimplifyLevel(value) {
@@ -393,10 +414,8 @@ if (providerSelect) {
     llmProvider = e.target.value;
     if (chrome.storage && chrome.storage.local) {
       await chrome.storage.local.set({ llmProvider });
-      // clear cache after switching model to prevent old model's cache from interfering with new model's response
-      chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
-        void chrome.runtime.lastError;
-      });
+      // The cache is keyed by href + level only, so it is shared across
+      // providers and is not cleared when the model changes.
     }
   });
 }
@@ -432,6 +451,12 @@ if (cachePagesToggle) {
   cachePagesToggle.addEventListener("click", () => {
     if (currentState === "processing" || cachePagesToggle.disabled) return;
     saveCachePages(!cachePages);
+  });
+}
+
+if (largePagesToggle) {
+  largePagesToggle.addEventListener("click", () => {
+    saveLargePages(!allowLargePages);
   });
 }
 

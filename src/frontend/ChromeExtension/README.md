@@ -41,13 +41,14 @@ One primary button:
 
 A second, icon-only `Refresh` button (a circular arrow) appears next to the primary button only in the Completed state → `{ type: "REFRESH_SIMPLIFY" }`. It re-simplifies the current page skipping any saved copy, then overwrites that saved copy with the fresh result. Use it when a page has changed and the cached version is out of date.
 
-Status text: `Ready` → `Processing...` → `DONE!`, or one of three failure sentences. Status icons stay in `#iconArea`. The toolbar icon does not change. The button stays `Try again` for every failure.
+Status text: `Ready` → `Processing...` → `DONE!`, or one of four failure sentences. Status icons stay in `#iconArea`. The toolbar icon does not change. The button stays `Try again` for every failure.
 
 | Sentence | When |
 | --- | --- |
 | `Cannot connect. Try later.` | `fetch` threw (`status` 0), or nginx returned **502** because the backend is down |
 | `Cannot make words easier. Try later.` | The backend answered **503**, **504**, **500**, or a rare **400** / **422** |
 | `Cannot read this page. Open another page.` | No tab, or no content script (`chrome:`, `edge:`, and other blocked pages) |
+| `This page is too big. You can allow big pages in Settings.` | The body HTML is over `MAX_PAGE_CHARS` and `Allow big pages` is Off (`status` `"too_large"`) |
 
 `busy` and `stale` stay on `Processing...`. Opening the panel on a blocked page stays `Ready` until `Make easy`. A real failure is remembered on that tab (`lastFail` plus `lastFailStatus`) until success, `Show original`, or a page change, so reopening the panel shows the same sentence.
 
@@ -66,7 +67,7 @@ The saved tick is `simplifyLevel` in `chrome.storage.local`. The POST body inclu
 - Before an automatic run actually fires, `content.js` waits `AUTO_DWELL_MS` (1.5s). A full-page navigation away — clicking a search result, following a link — tears down the content script before that wait is up, so a page only glanced at is never sent for simplification. Backgrounding the tab, or a same-document route change, during the wait also cancels it.
 - A successful simplify — manual, automatic, or `Refresh` — is saved by `background.js` to IndexedDB, keyed by href + level, whenever `Save pages` is On. Returning to that href at the same level reapplies the saved HTML and does not POST `/simplify`, whether reached by Back / Forward, a fresh navigation, or a later browser session. This no longer depends on Auto being On — Auto only controls whether a page is simplified *automatically*.
 - Turning Off does not rewrite the current page.
-- `Show original` restores the current tab and does not write `autoSimplify`. It does **not** touch the cache — a later visit to that href still reapplies the saved HTML instantly, on the reasoning that restoring is "show me the original for now", not "this result was wrong". Use the popup's `Save pages` toggle (which clears the whole store) if a page needs to be forgotten.
+- `Show original` restores the current tab and does not write `autoSimplify`. It does **not** touch the cache — a later visit to that href still reapplies the saved HTML instantly, on the reasoning that restoring is "show me the original for now", not "this result was wrong". Saved pages are only removed by expiry, the 100-entry cap, or `Refresh` overwriting them.
 
 Skip `chrome:`, `edge:`, `about:`, and `moz-extension:` pages. Do not loop on an already simplified body. Do not apply a stale `/simplify` response after the URL has changed.
 
@@ -87,7 +88,8 @@ own scripts. Opened from `background.js` it belongs to `chrome-extension://<id>`
 | Limit | 100 entries (~31 KB each, so ~3 MB) |
 | Expiry | 24 hours, swept on service worker startup |
 | Runs when | `cachePages` is On — applies to manual clicks, `Refresh`, and automatic runs alike |
-| Off switch | `cachePages` in `chrome.storage.local`; off also clears the store |
+| Off switch | `cachePages` in `chrome.storage.local`; off stops reads and writes but keeps saved pages (turning it back On makes them available again) |
+| Provider | Not part of the key — entries are shared across AI models, and switching model does not clear the cache |
 | Bypass | `Refresh` sets `force: true` on the request; `background.js` skips the read but still writes the fresh result back |
 
 ### Grab and replace (`content.js`)
@@ -95,6 +97,14 @@ own scripts. Opened from `background.js` it belongs to `chrome-extension://<id>`
 On `RUN_SIMPLIFY` or auto-run, send the first original `document.body.innerHTML` to the background worker, and replace `document.body.innerHTML` with the returned HTML only on success.
 
 Grabbing `document.body.innerHTML` (not the whole outerHTML) keeps `<head>` intact. This still sends the whole body as one blob.
+
+### Page size limit (`background.js`)
+
+Before calling the backend, `background.js` checks the length of the body HTML against `MAX_PAGE_CHARS` (250,000 characters). Anything larger, such as a long Wikipedia article, is not sent, and the worker returns `{ "simplified": null, "status": "too_large" }`. This saves tokens on pages that are slow and likely to fail anyway. The test pages in `tests/evidence` are all under ~140 KB.
+
+- The check runs **after** the cache lookup, so a big page saved earlier is still served from the cache.
+- `Allow big pages` in Settings (`allowLargePages` in `chrome.storage.local`, default Off) skips the check.
+- Auto-Simplify hits the same check, so a big page fails with the same message without any request.
 
 ### Fetch (`background.js`)
 
@@ -115,9 +125,9 @@ Whole-page HTML (`document.body.innerHTML`) is sent to the gateway and the confi
 
 Do not send cookies, credentials, or API keys. Do not log page content. Do not store medical profiles.
 
-`chrome.storage.local` holds only `autoSimplify`, `simplifyLevel`, and `cachePages`.
+`chrome.storage.local` holds only `autoSimplify`, `simplifyLevel`, `cachePages`, `allowLargePages`, and `llmProvider`.
 
-The page cache does store page URLs and simplified page content, on the user's own disk, under the extension's origin (`chrome-extension://<id>`). No website can read it and none of it is sent anywhere. It is **not** encrypted at rest, so anyone with access to the browser profile directory can read it. Entries expire after 24 hours, the store is capped at 100 pages, and `Save pages` in the popup turns caching off and clears what is already stored.
+The page cache does store page URLs and simplified page content, on the user's own disk, under the extension's origin (`chrome-extension://<id>`). No website can read it and none of it is sent anywhere. It is **not** encrypted at rest, so anyone with access to the browser profile directory can read it. Entries expire after 24 hours, the store is capped at 100 pages, and `Save pages` in the popup turns caching off (saved pages are kept until they expire, but are not read or written while it is off).
 
 ## JSON contract
 

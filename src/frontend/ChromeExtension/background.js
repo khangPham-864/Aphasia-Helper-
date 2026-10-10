@@ -25,6 +25,12 @@ const STORE = "pages";
 const CACHE_LIMIT = 100;
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
+// Largest body HTML (in characters) sent to the backend unless the user turns
+// on "Allow big pages" in Settings. The test pages in tests/evidence are all
+// under ~140 KB; a long Wikipedia article's body can be 1 MB+, which burns a
+// lot of tokens and often blows past the model's output limit anyway.
+const MAX_PAGE_CHARS = 250000;
+
 let dbPromise = null;
 
 function openDb() {
@@ -89,6 +95,15 @@ async function cacheEnabled() {
   try {
     const stored = await chrome.storage.local.get({ cachePages: true });
     return Boolean(stored.cachePages);
+  } catch (_err) {
+    return false;
+  }
+}
+
+async function largePagesAllowed() {
+  try {
+    const stored = await chrome.storage.local.get({ allowLargePages: false });
+    return Boolean(stored.allowLargePages);
   } catch (_err) {
     return false;
   }
@@ -193,6 +208,16 @@ async function handleSimplify(message) {
     } catch (err) {
       console.warn("Aphasia Helper: cache read failed", err);
     }
+  }
+
+  // a cache hit above is free, so the size limit only guards a fresh call
+  const size = message.text ? message.text.length : 0;
+  if (size > MAX_PAGE_CHARS && !(await largePagesAllowed())) {
+    console.warn(
+      "Aphasia Helper: page too large to simplify",
+      size + " chars (limit " + MAX_PAGE_CHARS + ")"
+    );
+    return { simplified: null, status: "too_large" };
   }
 
   // if not then call the backend to simplify

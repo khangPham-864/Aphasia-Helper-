@@ -100,6 +100,19 @@
         </select>
         <p class="settings-desc">Choose which AI engine to use for rewriting text.</p>
       </div>
+
+      <div class="settings-group">
+        <div id="largePagesRow">
+          <span id="largePagesLabel">Allow big pages</span>
+          <div id="largePagesControl">
+            <span id="largePagesValue">Off</span>
+            <button id="largePagesToggle" type="button" role="switch" aria-checked="false" aria-labelledby="largePagesLabel largePagesValue" aria-describedby="largePagesDesc">
+              <span class="toggleThumb" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <p id="largePagesDesc" class="settings-desc">Very long pages (like Wikipedia articles) are skipped to save AI usage. Turn this on to simplify them anyway. They may be slow or fail.</p>
+      </div>
     </div>
 
     <script src="popup.js"></script>

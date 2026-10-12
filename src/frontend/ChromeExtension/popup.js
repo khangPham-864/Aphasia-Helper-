@@ -21,6 +21,19 @@ const cachePagesToggle = document.getElementById("cachePagesToggle");
 const cachePagesValue = document.getElementById("cachePagesValue");
 const providerSelect = document.getElementById("providerSelect");
 
+const tokenBalance = document.getElementById("tokenBalance");
+const addTokenBtn = document.getElementById("addTokenBtn");
+const modalOverlay = document.getElementById("modalOverlay");
+const planModal = document.getElementById("planModal");
+const checkoutModal = document.getElementById("checkoutModal");
+const loadingModal = document.getElementById("loadingModal");
+const successModal = document.getElementById("successModal");
+const closePlanBtn = document.getElementById("closePlanBtn");
+const closeCheckoutBtn = document.getElementById("closeCheckoutBtn");
+const checkoutSummary = document.getElementById("checkoutSummary");
+const payBtn = document.getElementById("payBtn");
+const planBtns = document.querySelectorAll(".plan-btn");
+
 const LABEL_MAIN = "Make easy";
 const LABEL_RESTORE = "Show original";
 const LABEL_RETRY = "Try again";
@@ -39,6 +52,8 @@ function messageForFailure(code) {
   return STATUS_LLM;
 }
 
+let userTokens = 5; 
+let selectedPlanTokens = 0;
 let llmProvider = "gemini"; 
 let currentState = "ready";
 let autoSimplify = false;
@@ -157,11 +172,18 @@ function sendToTab(tabId, message) {
   });
 }
 
+function renderTokens() {
+  if (tokenBalance) {
+    tokenBalance.textContent = `💎 ${userTokens}`;
+  }
+}
+
 async function loadPrefs() {
   if (!chrome.storage || !chrome.storage.local) {
     renderAutoSimplify();
     renderCachePages();
     renderLevel();
+    renderTokens();
     return;
   }
 
@@ -169,18 +191,22 @@ async function loadPrefs() {
     autoSimplify: false,
     simplifyLevel: 2,
     cachePages: true,
-    llmProvider: "gemini" 
+    allowLargePages: false,
+    llmProvider: "gemini",
+    userTokens: 5 
   });
   autoSimplify = Boolean(stored.autoSimplify);
   simplifyLevel = clampLevel(stored.simplifyLevel);
   cachePages = Boolean(stored.cachePages);
   llmProvider = stored.llmProvider;
+  userTokens = Number(stored.userTokens);
   
   if (providerSelect) providerSelect.value = llmProvider;
   
   renderAutoSimplify();
   renderCachePages();
   renderLevel();
+  renderTokens();
 }
 
 async function saveAutoSimplify(value) {
@@ -491,5 +517,78 @@ if (chrome.runtime && chrome.runtime.onMessage) {
     if (message && message.type === "STATUS_CHANGED") {
       resyncFromTab();
     }
+  });
+}
+
+// ----------------------------------------
+// Token Mock Payment Workflow 
+// ----------------------------------------
+function hideAllModals() {
+  if (planModal) planModal.hidden = true;
+  if (checkoutModal) checkoutModal.hidden = true;
+  if (loadingModal) loadingModal.hidden = true;
+  if (successModal) successModal.hidden = true;
+}
+
+if (addTokenBtn) {
+  addTokenBtn.addEventListener("click", () => {
+    hideAllModals();
+    modalOverlay.hidden = false;
+    planModal.hidden = false;
+  });
+}
+
+if (closePlanBtn) {
+  closePlanBtn.addEventListener("click", () => {
+    modalOverlay.hidden = true;
+  });
+}
+
+if (closeCheckoutBtn) {
+  closeCheckoutBtn.addEventListener("click", () => {
+    modalOverlay.hidden = true;
+  });
+}
+
+// user selects a purchase plan
+planBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    const tokens = parseInt(btn.getAttribute("data-tokens"), 10);
+    const price = btn.getAttribute("data-price");
+    selectedPlanTokens = tokens;
+    
+    if (checkoutSummary) {
+      checkoutSummary.innerHTML = `You are getting:<br><strong>💎 ${tokens} Tokens</strong><br>for $${price}`;
+    }
+    
+    hideAllModals();
+    checkoutModal.hidden = false;
+  });
+});
+
+// user confirms the purchase, simulating a payment process and updating the token balance
+if (payBtn) {
+  payBtn.addEventListener("click", () => {
+    hideAllModals();
+    loadingModal.hidden = false;
+    
+    // simulate a 1.5s delay for "processing" the payment
+    setTimeout(async () => {
+      // Update the user's token balance
+      userTokens += selectedPlanTokens;
+      renderTokens();
+      
+      if (chrome.storage && chrome.storage.local) {
+        await chrome.storage.local.set({ userTokens });
+      }
+      
+      hideAllModals();
+      successModal.hidden = false;
+      
+      setTimeout(() => {
+        modalOverlay.hidden = true;
+      }, 1500);
+      
+    }, 1500); //
   });
 }

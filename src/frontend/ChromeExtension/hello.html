@@ -81,7 +81,7 @@
       <p id="pinHint" hidden>Pin Aphasia Helper for easier access</p>
     </div>
 
-    <!-- ================= 设置视图 (默认隐藏) ================= -->
+    <!-- ================= settings view (default hidden) ================= -->
     <div id="settingsView" hidden>
       <div id="settingsHeader">
         <button id="backBtn" type="button" aria-label="Back" title="Back">
@@ -90,6 +90,17 @@
           </svg>
         </button>
         <h2>Settings</h2>
+      </div>
+
+      <div class="settings-group">
+        <label>API Tokens</label>
+        <div class="token-row">
+          <div id="tokenBalance" class="token-balance" aria-live="polite">💎 5</div>
+          <button id="addTokenBtn" type="button" class="add-token-btn" data-tip="Get more tokens">
+            ➕ Add
+          </button>
+        </div>
+        <p class="settings-desc">Tokens are used for AI simplification.</p>
       </div>
       
       <div class="settings-group">
@@ -100,7 +111,67 @@
         </select>
         <p class="settings-desc">Choose which AI engine to use for rewriting text.</p>
       </div>
+
+      <div class="settings-group">
+        <div id="largePagesRow">
+          
+          <span id="largePagesLabel">Allow big pages</span>
+          <div id="largePagesControl">
+            <span id="largePagesValue">Off</span>
+            <button id="largePagesToggle" type="button" role="switch" aria-checked="false" aria-labelledby="largePagesLabel largePagesValue" aria-describedby="largePagesDesc">
+              <span class="toggleThumb" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <p id="largePagesDesc" class="settings-desc">Very long pages (like Wikipedia articles) are skipped to save AI usage. Turn this on to simplify them anyway. They may be slow or fail.</p>
+      </div>
     </div>
+
+    <!-- ================= Mock Payment Workflow ================= -->
+    <div id="modalOverlay" class="modal-overlay" hidden>
+      
+      <!-- 1.Plan Selection -->
+      <div id="planModal" class="modal-card" hidden>
+        <h3 class="modal-title">Get Tokens</h3>
+        <div class="plan-options">
+          <button class="plan-btn" data-tokens="100" data-price="5.00">
+            <span class="plan-icon">💎</span>
+            <span class="plan-text">100 Tokens<br><small>$5.00</small></span>
+          </button>
+          <button class="plan-btn" data-tokens="500" data-price="20.00">
+            <span class="plan-icon">💎</span>
+            <span class="plan-text">500 Tokens<br><small>$20.00</small></span>
+          </button>
+        </div>
+        <button class="modal-close-btn" id="closePlanBtn" type="button">Cancel</button>
+      </div>
+
+      <!-- 2. Checkout -->
+      <div id="checkoutModal" class="modal-card" hidden>
+        <h3 class="modal-title">Pay</h3>
+        <p id="checkoutSummary" class="checkout-summary"></p>
+        <button id="payBtn" class="pay-btn" type="button">💳 Pay Now</button>
+        <button class="modal-close-btn" id="closeCheckoutBtn" type="button">Cancel</button>
+      </div>
+
+      <!-- 3.Loading -->
+      <div id="loadingModal" class="modal-card" hidden>
+        <div class="modal-center">
+          <div class="status-spinner-large"></div>
+          <p class="modal-status-text">Processing...</p>
+        </div>
+      </div>
+
+      <!-- 4.Success-->
+      <div id="successModal" class="modal-card" hidden>
+        <div class="modal-center">
+          <div class="success-icon">✅</div>
+          <p class="modal-status-text">Success!</p>
+        </div>
+      </div>
+
+    </div>
+
 
     <script src="popup.js"></script>
   </body>

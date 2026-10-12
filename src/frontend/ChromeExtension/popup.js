@@ -20,6 +20,8 @@ const autoSimplifyValue = document.getElementById("autoSimplifyValue");
 const cachePagesToggle = document.getElementById("cachePagesToggle");
 const cachePagesValue = document.getElementById("cachePagesValue");
 const providerSelect = document.getElementById("providerSelect");
+const largePagesToggle = document.getElementById("largePagesToggle");
+const largePagesValue = document.getElementById("largePagesValue");
 
 const tokenBalance = document.getElementById("tokenBalance");
 const addTokenBtn = document.getElementById("addTokenBtn");
@@ -43,11 +45,13 @@ const STATUS_DONE = "DONE!";
 const STATUS_SERVER = "Cannot connect. Try later.";
 const STATUS_LLM = "Cannot make words easier. Try later.";
 const STATUS_PAGE = "Cannot read this page. Open another page.";
-
-
+const STATUS_TOO_LARGE = "This page is too big. You can allow big pages in Settings.";
+const STATUS_BLOCKED = "This app cannot be made easy. Try a normal web page.";
 
 function messageForFailure(code) {
   if (code === "page") return STATUS_PAGE;
+  if (code === "too_large") return STATUS_TOO_LARGE;
+  if (code === "blocked") return STATUS_BLOCKED;
   if (code === 0 || code === 502) return STATUS_SERVER;
   return STATUS_LLM;
 }
@@ -59,6 +63,7 @@ let currentState = "ready";
 let autoSimplify = false;
 let simplifyLevel = 2;
 let cachePages = true;
+let allowLargePages = false;
 let processingWatchGen = 0;
 
 function clampLevel(value) {
@@ -104,6 +109,15 @@ function renderCachePages() {
   }
 }
 
+function renderLargePages() {
+  if (largePagesValue) {
+    largePagesValue.textContent = allowLargePages ? "On" : "Off";
+  }
+  if (largePagesToggle) {
+    largePagesToggle.setAttribute("aria-checked", allowLargePages ? "true" : "false");
+  }
+}
+
 function renderLevel() {
   if (levelSlider) levelSlider.value = String(simplifyLevel);
 }
@@ -115,6 +129,7 @@ function setState(state, code) {
     showOnlyIcon("ready");
     statusEl.textContent = STATUS_READY;
     simplifyBtn.textContent = LABEL_MAIN;
+    simplifyBtn.dataset.tip = LABEL_MAIN;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);
@@ -126,6 +141,7 @@ function setState(state, code) {
     showOnlyIcon("spinner");
     statusEl.textContent = STATUS_PROCESSING;
     simplifyBtn.textContent = LABEL_MAIN;
+    simplifyBtn.dataset.tip = LABEL_MAIN;
     simplifyBtn.disabled = true;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(true);
@@ -137,6 +153,7 @@ function setState(state, code) {
     showOnlyIcon("done");
     statusEl.textContent = STATUS_DONE;
     simplifyBtn.textContent = LABEL_RESTORE;
+    simplifyBtn.dataset.tip = LABEL_RESTORE;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "restore";
     setPrefsDisabled(false);
@@ -148,6 +165,7 @@ function setState(state, code) {
     showOnlyIcon("error");
     statusEl.textContent = messageForFailure(code);
     simplifyBtn.textContent = LABEL_RETRY;
+    simplifyBtn.dataset.tip = LABEL_RETRY;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);
@@ -182,6 +200,7 @@ async function loadPrefs() {
   if (!chrome.storage || !chrome.storage.local) {
     renderAutoSimplify();
     renderCachePages();
+    renderLargePages();
     renderLevel();
     renderTokens();
     return;
@@ -198,6 +217,7 @@ async function loadPrefs() {
   autoSimplify = Boolean(stored.autoSimplify);
   simplifyLevel = clampLevel(stored.simplifyLevel);
   cachePages = Boolean(stored.cachePages);
+  allowLargePages = Boolean(stored.allowLargePages);
   llmProvider = stored.llmProvider;
   userTokens = Number(stored.userTokens);
   
@@ -205,6 +225,7 @@ async function loadPrefs() {
   
   renderAutoSimplify();
   renderCachePages();
+  renderLargePages();
   renderLevel();
   renderTokens();
 }
@@ -221,11 +242,16 @@ async function saveCachePages(value) {
   renderCachePages();
   if (!chrome.storage || !chrome.storage.local) return;
   await chrome.storage.local.set({ cachePages });
-  if (cachePages) return;
-  // Turning it Off should not leave saved pages sitting on disk.
-  chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
-    void chrome.runtime.lastError;
-  });
+  // Turning it Off only stops reads and writes (background.js checks
+  // cachePages). Saved pages are kept, so turning it back On restores them.
+}
+
+async function saveLargePages(value) {
+  allowLargePages = Boolean(value);
+  renderLargePages();
+  if (!chrome.storage || !chrome.storage.local) return;
+  await chrome.storage.local.set({ allowLargePages });
+  // background.js reads this on every simplify, so no message is needed.
 }
 
 async function saveSimplifyLevel(value) {
@@ -419,10 +445,8 @@ if (providerSelect) {
     llmProvider = e.target.value;
     if (chrome.storage && chrome.storage.local) {
       await chrome.storage.local.set({ llmProvider });
-      // clear cache after switching model to prevent old model's cache from interfering with new model's response
-      chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
-        void chrome.runtime.lastError;
-      });
+      // The cache is keyed by href + level only, so it is shared across
+      // providers and is not cleared when the model changes.
     }
   });
 }
@@ -458,6 +482,12 @@ if (cachePagesToggle) {
   cachePagesToggle.addEventListener("click", () => {
     if (currentState === "processing" || cachePagesToggle.disabled) return;
     saveCachePages(!cachePages);
+  });
+}
+
+if (largePagesToggle) {
+  largePagesToggle.addEventListener("click", () => {
+    saveLargePages(!allowLargePages);
   });
 }
 

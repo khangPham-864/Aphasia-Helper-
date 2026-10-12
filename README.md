@@ -84,8 +84,16 @@ The extension can use either of these runtime modes:
 > **Choose one mode at a time.** Both modes use host port `8080`, so Docker and
 > local Uvicorn cannot listen on that port at the same time.
 
-The default provider is `mock`. It returns the original HTML unchanged and does
-not require an API key.
+The server's default `LLM_PROVIDER` is `mock`, but the extension always sends
+its own `provider` (`gemini` by default, or `openai` if **ChatGPT** is chosen in
+the side panel's Settings), and that overrides the server setting. To see a real
+result in the browser, put the matching key (`GEMINI_API_KEY` or
+`OPENAI_API_KEY`) in `.env` — the repository root `.env` for Docker
+(`env_file` in `docker-compose.yaml`), or `src/backend/.env` for local Python.
+Without it the side panel shows
+`Cannot make words easier. Try later.` The `mock` provider (returns the HTML
+unchanged, no key needed) is only reachable with curl by sending
+`"provider": "mock"`.
 
 ---
 
@@ -149,7 +157,7 @@ The Manifest V3 extension works in both Microsoft Edge and Google Chrome.
    .\src\frontend\ChromeExtension
    ~~~
 
-5. Pin **Aphasia Helper!** so its icon is easy to access.
+5. Pin **Aphasia Helper** so its icon is easy to access.
 
 If the extension is already loaded, use the extension page's **Reload** button
 after changing extension code.
@@ -159,24 +167,28 @@ after changing extension code.
 1. Open [Australia Post](https://auspost.com.au).
 2. Refresh the page once after loading or reloading the extension. This allows
    `content.js` to be injected.
-3. Click the **Aphasia Helper!** extension icon.
-4. Click **Simplify** in the popup.
-5. Look at the website page, not only the small popup.
+3. Click the **Aphasia Helper** extension icon. This opens the side panel.
+4. Click **Make easy** in the side panel.
+5. Look at the website page, not only the side panel. The panel shows
+   `Processing...` and then `DONE!`.
 
 The request flow is:
 
 ~~~text
-Click Simplify
+Click Make easy
   -> content.js reads document.body.innerHTML
+  -> background.js checks the block list, its page cache, and the size limit
   -> background.js sends POST http://localhost:8080/simplify
+     { "text", "level", "provider" }
   -> Nginx forwards the request to backend:8000
-  -> FastAPI returns { "simplified": "<html>" }
+  -> FastAPI calls Gemini or OpenAI and returns { "simplified": "<html>" }
+  -> background.js saves the result in its page cache
   -> content.js replaces document.body.innerHTML
 ~~~
 
-With `LLM_PROVIDER=mock`, the returned HTML equals the original
-`document.body.innerHTML`. The page may therefore look unchanged. The mock is
-the selected LLM provider; Nginx itself is not a mock.
+A page that was already simplified at the same level is served from the
+extension's cache without calling the backend. Use the **Refresh** button
+(circular arrow, next to **Show original**) to force a fresh call.
 
 ## A6. Stop Docker
 
@@ -237,7 +249,9 @@ cd src\backend
 pip install -r requirements.txt
 ~~~
 
-The default `mock` provider does not require a `.env` file.
+The server's default `mock` provider does not need a `.env` file, but the
+extension asks for Gemini or OpenAI, so add the matching API key to
+`src/backend/.env` before testing in the browser.
 
 ## B5. Start FastAPI directly on port 8080
 
@@ -279,7 +293,7 @@ Expected result:
    .\src\frontend\ChromeExtension
    ~~~
 
-5. Pin **Aphasia Helper!**.
+5. Pin **Aphasia Helper**.
 
 If it is already loaded, reload it from the extensions page after changing its
 code.
@@ -288,22 +302,22 @@ code.
 
 1. Open [Australia Post](https://auspost.com.au).
 2. Refresh the website once so `content.js` is injected.
-3. Click the extension icon.
-4. Click **Simplify**.
+3. Click the extension icon to open the side panel.
+4. Click **Make easy**.
 5. Check the website page for the result.
 
 The local request flow is:
 
 ~~~text
-Click Simplify
+Click Make easy
   -> content.js reads document.body.innerHTML
   -> background.js sends POST http://localhost:8080/simplify
   -> local FastAPI handles the request directly
   -> content.js replaces document.body.innerHTML
 ~~~
 
-With the default `mock` provider, the page may look unchanged even though the
-request completed successfully.
+The extension sends `provider: "gemini"` (or `openai`), so `src/backend/.env`
+needs the matching API key even in local mode.
 
 ## B9. Stop the local server
 
@@ -319,9 +333,12 @@ Press `Ctrl+C` in the terminal running Uvicorn.
 | Docker cannot publish port 8080 | Local Uvicorn or another process is already using port 8080 | Stop the local process before starting Compose |
 | `/health` does not respond in Docker mode | Backend or Nginx is not ready | Check `docker compose ps` and container logs |
 | `/health` does not respond in local mode | Uvicorn is not running or started from the wrong folder | Start it from `src\backend` on port 8080 |
-| Popup says simplification failed | Nothing is listening on port 8080, or the content script was not injected | Check `/health`, then refresh the website |
-| Popup opens but Simplify fails on some pages | Browser-restricted pages do not allow normal content scripts | Test on `https://auspost.com.au`, not `edge://` pages or the Chrome Web Store |
-| The request succeeds but the page looks unchanged | The mock provider echoes the original HTML | This is expected until switching to Gemini or OpenAI |
+| Side panel says `Cannot connect. Try later.` | Nothing is listening on port 8080, or nginx cannot reach the backend (502) | Check `/health` |
+| Side panel says `Cannot read this page. Open another page.` | The content script is not in this tab: a browser page (`edge://`, `chrome://`, Web Store), or a tab opened before the extension was loaded | Refresh the website, or test on `https://auspost.com.au` |
+| Side panel says `Cannot make words easier. Try later.` | The backend failed: usually the API key for the selected AI model is missing, or the provider timed out | Check the backend logs and the `.env` file |
+| Side panel says `This app cannot be made easy.` | The site is on the extension's block list (Gmail, Google Docs, Teams, etc.) | Expected; use a normal web page |
+| Side panel says `This page is too big.` | The page body is over 250,000 characters | Turn on **Allow big pages** in Settings |
+| The page shows an old simplified version | It was served from the extension's page cache (kept 14 days) | Click **Refresh**, or turn off **Save pages** |
 | Extension changes are not appearing | The unpacked extension or website was not reloaded | Reload the extension, then refresh the website |
 
 ---
@@ -335,8 +352,9 @@ Press `Ctrl+C` in the terminal running Uvicorn.
 - [ ] `docker compose up --build` is running.
 - [ ] `http://localhost:8080/health` returns HTTP 200.
 - [ ] The extension was loaded or reloaded.
+- [ ] The root `.env` has the API key for the AI model selected in Settings (Gemini by default).
 - [ ] Australia Post was refreshed after loading the extension.
-- [ ] **Simplify** was clicked.
+- [ ] **Make easy** was clicked in the side panel.
 - [ ] The result was checked on the webpage.
 
 ## Local mode
@@ -347,6 +365,7 @@ Press `Ctrl+C` in the terminal running Uvicorn.
 - [ ] Uvicorn is running on `127.0.0.1:8080`.
 - [ ] `http://localhost:8080/health` returns HTTP 200.
 - [ ] The extension was loaded or reloaded.
+- [ ] `src/backend/.env` has the API key for the AI model selected in Settings (Gemini by default).
 - [ ] Australia Post was refreshed after loading the extension.
-- [ ] **Simplify** was clicked.
+- [ ] **Make easy** was clicked in the side panel.
 - [ ] The result was checked on the webpage.

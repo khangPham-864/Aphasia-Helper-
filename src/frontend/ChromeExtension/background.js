@@ -25,6 +25,12 @@ const STORE = "pages";
 const CACHE_LIMIT = 100;
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
+// Largest body HTML (in characters) sent to the backend unless the user turns
+// on "Allow big pages" in Settings. The test pages in tests/evidence are all
+// under ~140 KB; a long Wikipedia article's body can be 1 MB+, which burns a
+// lot of tokens and often blows past the model's output limit anyway.
+const MAX_PAGE_CHARS = 250000;
+
 let dbPromise = null;
 
 function openDb() {
@@ -89,6 +95,15 @@ async function cacheEnabled() {
   try {
     const stored = await chrome.storage.local.get({ cachePages: true });
     return Boolean(stored.cachePages);
+  } catch (_err) {
+    return false;
+  }
+}
+
+async function largePagesAllowed() {
+  try {
+    const stored = await chrome.storage.local.get({ allowLargePages: false });
+    return Boolean(stored.allowLargePages);
   } catch (_err) {
     return false;
   }
@@ -174,6 +189,68 @@ async function sweepExpired() {
 }
 
 // ---------------------------------------------------------------------------
+// Block list
+// ---------------------------------------------------------------------------
+
+// Web apps whose page is built and rebuilt by script: email, live documents,
+// chat, maps. Replacing their body breaks the app, the snapshot is stale
+// within seconds, and the HTML is mostly UI scaffolding, so a request is
+// wasted tokens. A host matches itself and any subdomain. With `paths`, only
+// URLs whose path starts with one of them are blocked.
+const BLOCKED_SITES = [
+  // Google
+  { host: "mail.google.com" },
+  { host: "docs.google.com" }, // Docs, Sheets, Slides, Forms
+  { host: "drive.google.com" },
+  { host: "calendar.google.com" },
+  { host: "meet.google.com" },
+  { host: "chat.google.com" },
+  { host: "keep.google.com" },
+  { host: "maps.google.com" },
+  { host: "google.com", paths: ["/maps"] },
+  // Microsoft
+  { host: "outlook.live.com" },
+  { host: "outlook.office.com" },
+  { host: "outlook.office365.com" },
+  { host: "teams.microsoft.com" },
+  { host: "teams.live.com" },
+  { host: "onedrive.live.com" },
+  { host: "sharepoint.com" },
+  { host: "office.com" },
+  // Other email
+  { host: "mail.yahoo.com" },
+  { host: "mail.proton.me" },
+  // Chat
+  { host: "web.whatsapp.com" },
+  { host: "messenger.com" },
+  { host: "web.telegram.org" },
+  { host: "app.slack.com" },
+  { host: "discord.com", paths: ["/channels"] },
+  // Editors and design tools
+  { host: "notion.so" },
+  { host: "figma.com", paths: ["/file", "/design", "/board"] },
+  { host: "canva.com", paths: ["/design"] },
+];
+
+function isBlockedSite(rawUrl) {
+  let url;
+  try {
+    url = new URL(rawUrl);
+  } catch (_err) {
+    return false;
+  }
+  const hostname = url.hostname.toLowerCase();
+
+  return BLOCKED_SITES.some(({ host, paths }) => {
+    if (hostname !== host && !hostname.endsWith("." + host)) return false;
+    if (!paths) return true;
+    return paths.some(
+      (p) => url.pathname === p || url.pathname.startsWith(p + "/")
+    );
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Simplify
 // ---------------------------------------------------------------------------
 
@@ -184,6 +261,12 @@ async function handleSimplify(message) {
   const useCache = href !== null && (await cacheEnabled());
   const force = Boolean(message.force);
 
+  // Checked before the cache too: nothing for these sites should be stored
+  // or reapplied, and no request is made.
+  if (isBlockedSite(message.url)) {
+    return { simplified: null, status: "blocked" };
+  }
+
   // first check if the page is in the cache, unless the caller (Refresh)
   // explicitly asked to skip straight to the backend
   if (useCache && !force) {
@@ -193,6 +276,16 @@ async function handleSimplify(message) {
     } catch (err) {
       console.warn("Aphasia Helper: cache read failed", err);
     }
+  }
+
+  // a cache hit above is free, so the size limit only guards a fresh call
+  const size = message.text ? message.text.length : 0;
+  if (size > MAX_PAGE_CHARS && !(await largePagesAllowed())) {
+    console.warn(
+      "Aphasia Helper: page too large to simplify",
+      size + " chars (limit " + MAX_PAGE_CHARS + ")"
+    );
+    return { simplified: null, status: "too_large" };
   }
 
   // if not then call the backend to simplify

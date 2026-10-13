@@ -5,7 +5,7 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <!-- settings button -->
+    <!-- 悬浮在左上角的设置按钮 -->
     <button id="settingsBtnTopLeft" type="button" aria-label="Settings" data-tip="Settings">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke-linecap="round" stroke-linejoin="round"/>
@@ -13,7 +13,7 @@
       </svg>
     </button>
 
-    <!-- ================= main view ================= -->
+    <!-- ================= 主视图 ================= -->
     <div id="mainView">
       <div id="iconArea" aria-hidden="true">
         <img id="iconReady" class="status-icon" src="icons/document-sparkle.png" alt="" width="64" height="64" />
@@ -73,7 +73,7 @@
       </div>
 
       <div id="actionRow">
-        <button id="simplifyBtn" type="button" data-tip="Make easy">Make easy</button>
+        <button id="simplifyBtn" type="button" data-tip="Apply changes to this page">Make easy</button>
         <button id="refreshBtn" type="button" aria-label="Refresh" data-tip="Make this page easy again" hidden>
           <svg class="refresh-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M20 12a8 8 0 1 1-2.7-5.98" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -85,7 +85,7 @@
       <p id="pinHint" hidden>Pin Aphasia Helper for easier access</p>
     </div>
 
-    <!-- ================= settings view (default hidden) ================= -->
+    <!-- ================= 设置视图 (默认隐藏) ================= -->
     <div id="settingsView" hidden>
       <div id="settingsHeader">
         <button id="backBtn" type="button" aria-label="Back" data-tip="Back">
@@ -104,6 +104,7 @@
             + Add
           </button>
         </div>
+        <p class="settings-desc">Tokens are used for AI simplification.</p>
       </div>
       
       <div class="settings-group">
@@ -112,6 +113,7 @@
           <option value="gemini">Gemini (Default)</option>
           <option value="openai">ChatGPT (OpenAI)</option>
         </select>
+        <p class="settings-desc">Choose which AI engine to use for rewriting text.</p>
       </div>
 
       <div class="settings-group">
@@ -124,7 +126,8 @@
             </button>
           </div>
         </div>
-        </div>
+        <p id="largePagesDesc" class="settings-desc">Very long pages (like Wikipedia articles) are skipped to save AI usage. Turn this on to simplify them anyway. They may be slow or fail.</p>
+      </div>
     </div>
 
     <!-- ================= Mock Payment Workflow ================= -->
@@ -135,7 +138,7 @@
         <h3 class="modal-title">Get Tokens</h3>
         <div class="plan-options">
           <button class="plan-btn" data-tokens="100" data-price="5.00">
-            <span class="plan-text">100 Tokens<br><small>$5.00</small></span>
+              <span class="plan-text">100 Tokens<br><small>$5.00</small></span>
           </button>
           <button class="plan-btn" data-tokens="500" data-price="20.00">
             <span class="plan-text">500 Tokens<br><small>$20.00</small></span>

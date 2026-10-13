@@ -348,7 +348,7 @@ button:focus-visible {
   cursor: pointer;
 }
 
-/* 左上角设置图标 */
+/* settings icon */
 #settingsBtnTopLeft {
   position: absolute;
   top: 12px;
@@ -371,7 +371,7 @@ button:focus-visible {
   display: none !important;
 }
 
-/* 视图控制 */
+/* view control */
 #mainView, #settingsView {
   width: 100%;
 }
@@ -380,7 +380,7 @@ button:focus-visible {
   display: none !important;
 }
 
-/* 设置界面的头部（包含返回按钮） */
+/* settings view header (includes back button) */
 #settingsHeader {
   display: flex;
   align-items: center;
@@ -399,7 +399,7 @@ button:focus-visible {
 
 #backBtn {
   position: absolute;
-  left: -8px; /* 稍微往左靠一点，对齐边距 */
+  left: -8px; 
   width: 44px;
   min-height: 44px;
   padding: 8px;
@@ -412,7 +412,7 @@ button:focus-visible {
   background: rgba(0,0,0,0.05);
 }
 
-/* 设置表单组 */
+/* settings form group */
 .settings-group {
   display: flex;
   flex-direction: column;
@@ -436,7 +436,7 @@ button:focus-visible {
   background-color: var(--secondary-bg);
   color: var(--text);
   cursor: pointer;
-  appearance: auto; /* 保证不同系统下有下拉箭头 */
+  appearance: auto; 
 }
 
 .settings-group select:focus-visible {
@@ -510,4 +510,186 @@ button:focus-visible {
   bottom: auto;
   left: 0;
   transform: none;
+}
+
+/* ================= API Token & Mock Payment Styles ================= */
+
+.token-row {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.token-balance {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--secondary-bg);
+  border: 2px solid var(--muted);
+  border-radius: 8px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.add-token-btn {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 20px;
+  background: var(--focus);
+  color: #ffffff;
+  border: 2px solid var(--focus);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.add-token-btn:hover {
+  filter: brightness(1.1);
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(26, 31, 46, 0.85);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay[hidden] {
+  display: none !important;
+}
+
+.modal-card {
+  background: var(--secondary-bg);
+  width: 100%;
+  max-width: 320px;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+}
+
+/* Top up options */
+.plan-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.plan-btn {
+  background: var(--bg);
+  border: 2px solid var(--muted);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  padding: 16px;
+}
+
+.plan-btn:hover, .plan-btn:focus-visible {
+  border-color: var(--focus);
+  background: rgba(11, 87, 208, 0.05);
+}
+
+.plan-icon {
+  font-size: 32px;
+}
+
+.plan-text {
+  text-align: left;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.plan-text small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.checkout-summary {
+  text-align: center;
+  font-size: 18px;
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 8px;
+  margin: 0;
+}
+
+.pay-btn {
+  background: #107c41; 
+  color: white;
+  border: none;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+}
+
+.pay-btn:hover {
+  background: #0c6132;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: 2px solid var(--muted);
+  color: var(--text);
+}
+
+.modal-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.status-spinner-large {
+  width: 64px;
+  height: 64px;
+  border: 6px solid var(--tick);
+  border-top-color: var(--focus);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  margin-bottom: 16px;
+}
+
+.success-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.modal-status-text {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.modal-card[hidden] {
+  display: none !important;
 }

@@ -5,7 +5,7 @@
 
 Simplify the webpage in some way
 
-left side has fewer linns and the right has more so I imagine the slider lets you choose the level you want
+left side has fewer lines and the right has more so I imagine the slider lets you choose the level you want
 
 
 Automatically simplifies the page, I don't know what level it would simplify it to though, i would guess the most extreme level

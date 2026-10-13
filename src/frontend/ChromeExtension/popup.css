@@ -444,10 +444,6 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-#largePagesRow {
-  margin: 0;
-}
-
 .settings-desc {
   margin: 4px 0 0 0;
   font-size: 14px;
@@ -523,7 +519,7 @@ button:focus-visible {
 }
 
 .token-balance {
-  flex-grow: 1;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -536,20 +532,23 @@ button:focus-visible {
 }
 
 .add-token-btn {
-  flex: 0 0 auto;
-  width: auto;
-  padding: 0 20px;
-  background: var(--focus);
-  color: #ffffff;
-  border: 2px solid var(--focus);
-  font-size: 18px;
+  flex: 2; 
+  padding: 0; 
+  background: var(--primary-bg); 
+  color: var(--primary-text); 
+  border: 2px solid var(--primary-bg);
+  font-size: 20px;  
+  font-weight: 700; 
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
 }
 
 .add-token-btn:hover {
-  filter: brightness(1.1);
+  background: var(--muted); 
+  border-color: var(--muted);
 }
 
 /* Modal Overlay */

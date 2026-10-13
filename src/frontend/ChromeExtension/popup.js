@@ -37,8 +37,11 @@ const payBtn = document.getElementById("payBtn");
 const planBtns = document.querySelectorAll(".plan-btn");
 
 const LABEL_MAIN = "Make easy";
+const LABEL_MAIN_TIP = "Make this page easy to read";
 const LABEL_RESTORE = "Show original";
+const LABEL_RESTORE_TIP = "Show the original page before it was made easy";
 const LABEL_RETRY = "Try again";
+const LABEL_RETRY_TIP = "Try again to make this page easy to read";
 const STATUS_READY = "Ready";
 const STATUS_PROCESSING = "Processing...";
 const STATUS_DONE = "DONE!";
@@ -129,7 +132,7 @@ function setState(state, code) {
     showOnlyIcon("ready");
     statusEl.textContent = STATUS_READY;
     simplifyBtn.textContent = LABEL_MAIN;
-    simplifyBtn.dataset.tip = LABEL_MAIN;
+    simplifyBtn.dataset.tip = LABEL_MAIN_TIP;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);
@@ -141,7 +144,7 @@ function setState(state, code) {
     showOnlyIcon("spinner");
     statusEl.textContent = STATUS_PROCESSING;
     simplifyBtn.textContent = LABEL_MAIN;
-    simplifyBtn.dataset.tip = LABEL_MAIN;
+    simplifyBtn.dataset.tip = LABEL_MAIN_TIP;
     simplifyBtn.disabled = true;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(true);
@@ -153,7 +156,7 @@ function setState(state, code) {
     showOnlyIcon("done");
     statusEl.textContent = STATUS_DONE;
     simplifyBtn.textContent = LABEL_RESTORE;
-    simplifyBtn.dataset.tip = LABEL_RESTORE;
+    simplifyBtn.dataset.tip = LABEL_RESTORE_TIP;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "restore";
     setPrefsDisabled(false);
@@ -165,7 +168,7 @@ function setState(state, code) {
     showOnlyIcon("error");
     statusEl.textContent = messageForFailure(code);
     simplifyBtn.textContent = LABEL_RETRY;
-    simplifyBtn.dataset.tip = LABEL_RETRY;
+    simplifyBtn.dataset.tip = LABEL_RETRY_TIP;
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);

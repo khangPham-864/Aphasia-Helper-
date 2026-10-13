@@ -27,14 +27,14 @@
 
       <div id="levelRow">
         <div id="levelIcons" aria-hidden="true">
-          <span class="level-tip level-tip-left" data-tip="Least simplified">
+          <span class="level-tip level-tip-left" data-tip="Most simplified">
             <svg class="level-icon level-icon-most" viewBox="0 0 32 40" width="32" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 3h13l7 7v27H6V3z" stroke="currentColor" stroke-width="2" />
               <path d="M19 3v7h7" stroke="currentColor" stroke-width="2" />
               <path d="M10 20h8M10 26h6" stroke="currentColor" stroke-width="1.5" />
             </svg>
           </span>
-          <span class="level-tip level-tip-right" data-tip="Most simplified">
+          <span class="level-tip level-tip-right" data-tip="Least simplified">
             <svg class="level-icon" viewBox="0 0 32 40" width="32" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 3h13l7 7v27H6V3z" stroke="currentColor" stroke-width="2" />
               <path d="M19 3v7h7" stroke="currentColor" stroke-width="2" />
@@ -56,7 +56,7 @@
         <span id="autoSimplifyLabel">Auto</span>
         <div id="autoSimplifyControl">
           <span id="autoSimplifyValue">Off</span>
-          <button id="autoSimplifyToggle" type="button" role="switch" aria-checked="false" aria-labelledby="autoSimplifyLabel autoSimplifyValue" data-tip="Simplify new pages by itself">
+          <button id="autoSimplifyToggle" type="button" role="switch" aria-checked="false" aria-labelledby="autoSimplifyLabel autoSimplifyValue" data-tip="Make new pages easy to read by itself">
             <span class="toggleThumb" aria-hidden="true"></span>
           </button>
         </div>
@@ -73,7 +73,7 @@
       </div>
 
       <div id="actionRow">
-        <button id="simplifyBtn" type="button" data-tip="Make easy">Make easy</button>
+        <button id="simplifyBtn" type="button" data-tip="Make this page easy to read">Make easy</button>
         <button id="refreshBtn" type="button" aria-label="Refresh" data-tip="Make this page easy again" hidden>
           <svg class="refresh-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M20 12a8 8 0 1 1-2.7-5.98" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -109,20 +109,21 @@
       
       <div class="settings-group">
         <label for="providerSelect">AI Model</label>
-        <select id="providerSelect">
-          <option value="gemini">Gemini (Default)</option>
-          <option value="openai">ChatGPT (OpenAI)</option>
-        </select>
+        <span data-tip="Choose which AI engine to use for rewriting text">
+          <select id="providerSelect">
+            <option value="gemini">Gemini (Default)</option>
+            <option value="openai">ChatGPT (OpenAI)</option>
+          </select>
+        </span>
         <p class="settings-desc">Choose which AI engine to use for rewriting text.</p>
       </div>
 
       <div class="settings-group">
         <div id="largePagesRow">
-          
           <span id="largePagesLabel">Allow big pages</span>
           <div id="largePagesControl">
             <span id="largePagesValue">Off</span>
-            <button id="largePagesToggle" type="button" role="switch" aria-checked="false" aria-labelledby="largePagesLabel largePagesValue" aria-describedby="largePagesDesc">
+            <button id="largePagesToggle" type="button" role="switch" aria-checked="false" aria-labelledby="largePagesLabel largePagesValue" aria-describedby="largePagesDesc" data-tip="Allow big pages to be simplified">
               <span class="toggleThumb" aria-hidden="true"></span>
             </button>
           </div>

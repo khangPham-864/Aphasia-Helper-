@@ -495,6 +495,8 @@ button:focus-visible {
 #autoSimplifyToggle[data-tip]:focus-visible::after,
 #cachePagesToggle[data-tip]:hover::after,
 #cachePagesToggle[data-tip]:focus-visible::after,
+#largePagesToggle[data-tip]:hover::after,
+#largePagesToggle[data-tip]:focus-visible::after,
 #refreshBtn[data-tip]:hover::after,
 #refreshBtn[data-tip]:focus-visible::after {
   right: 0;

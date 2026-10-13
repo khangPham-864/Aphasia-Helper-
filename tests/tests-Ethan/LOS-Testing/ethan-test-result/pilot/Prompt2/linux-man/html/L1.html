@@ -1,0 +1,596 @@
+<style>
+  body {
+    font-family: sans-serif;
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: #111;
+    background-color: #f7f9fa;
+    margin: 20px;
+    padding: 10px;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .card {
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  }
+  h2, h3 {
+    margin-top: 0;
+    font-size: 1.5rem;
+    color: #0f172a;
+    border-bottom: 3px solid #e2e8f0;
+    padding-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  a {
+    text-decoration: none;
+    color: #1e40af;
+    display: inline-block;
+    padding: 10px 16px;
+    margin: 6px 4px;
+    border: 2px solid #1e40af;
+    border-radius: 8px;
+    background-color: #eff6ff;
+    font-weight: bold;
+    min-width: 120px;
+    text-align: center;
+  }
+  a:hover {
+    background-color: #dbeafe;
+    border-color: #1d4ed8;
+  }
+  ul {
+    padding-left: 20px;
+    margin: 10px 0;
+  }
+  li {
+    margin-bottom: 15px;
+  }
+  code {
+    background-color: #f1f5f9;
+    padding: 3px 6px;
+    border-radius: 6px;
+    font-size: 1.15rem;
+    font-family: monospace;
+    color: #0f172a;
+  }
+  pre {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  .link-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .link-grid a {
+    flex: 1 1 200px;
+  }
+</style>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Glossary</h3>
+    <p>Stream means a data flow.</p>
+    <p>Argument means an input value.</p>
+    <p>Format means a text pattern.</p>
+  </div>
+
+  <div class="card">
+    <h3>Header</h3>
+    <p>Include the header file <code>&lt;stdio.h&gt;</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Functions</h3>
+    <p>These are the functions:</p>
+    <ul>
+      <li><code>printf</code></li>
+      <li><code>fprintf</code></li>
+      <li><code>dprintf</code></li>
+      <li><code>vprintf</code></li>
+      <li><code>vfprintf</code></li>
+      <li><code>vdprintf</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Library</h3>
+    <p>This is standard C library (libc, -lc).</p>
+  </div>
+
+  <div class="card">
+    <h3>Syntax</h3>
+    <pre><code>int printf(const char *restrict format, ...);
+int fprintf(FILE *restrict stream, const char *restrict format, ...);
+int dprintf(int fd, const char *restrict format, ...);
+int vprintf(const char *restrict format, va_list ap);
+int vfprintf(FILE *restrict stream, const char *restrict format, va_list ap);
+int vdprintf(int fd, const char *restrict format, va_list ap);</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Requirements</h3>
+    <p>For <code>dprintf</code> and <code>vdprintf</code>.</p>
+    <p>Since <code>glibc 2.10</code>:</p>
+    <p>You need <code>_POSIX_C_SOURCE &gt;= 200809L</code>.</p>
+    <p>Before <code>glibc 2.10</code>:</p>
+    <p>You need <code>_GNU_SOURCE</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Details</h3>
+    <p>These functions print formatted text.</p>
+    <p><code>printf</code> prints to standard output.</p>
+    <p><code>vprintf</code> prints to standard output.</p>
+    <p>It uses a <code>va_list</code>.</p>
+    <p><code>fprintf</code> prints to a stream.</p>
+    <p><code>vfprintf</code> prints to a stream.</p>
+    <p>It uses a <code>va_list</code>.</p>
+    <p><code>dprintf</code> prints to file descriptor.</p>
+    <p>It uses <code>fd</code>.</p>
+    <p><code>vdprintf</code> prints to file descriptor.</p>
+    <p>It uses a <code>va_list</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Format</h3>
+    <p>The format has normal characters.</p>
+    <p>It also has conversion specifications.</p>
+    <p>Specifications start with <code>%</code>.</p>
+    <p>Specifications end with a specifier.</p>
+    <p>The syntax has 5 parts.</p>
+    <p>1 is <code>%[argument$]</code>.</p>
+    <p>2 is <code>[flags]</code>.</p>
+    <p>3 is <code>[width]</code>.</p>
+    <p>4 is <code>[.precision]</code>.</p>
+    <p>5 is <code>[length modifier]</code>.</p>
+    <p>The last part is conversion.</p>
+  </div>
+
+  <div class="card">
+    <h3>Locales</h3>
+    <p>Locale sets the decimal point.</p>
+    <p>It sets the thousands separator.</p>
+    <p>This uses <code>LC_NUMERIC</code>.</p>
+    <p>See <a href="../man3/setlocale.3.html">🔗 setlocale(3)</a>.</p>
+    <p>The <code>POSIX</code> locale uses <code>.</code>.</p>
+    <p>It has no group character.</p>
+    <p>Let us use an example.</p>
+    <p>We run: <code>printf("%'.2f", 1234567.89);</code></p>
+    <p>In <code>POSIX</code> locale, it outputs:</p>
+    <p><code>"1234567.89"</code></p>
+    <p>In <code>nl_NL</code> locale, it outputs:</p>
+    <p><code>"1234567,89"</code></p>
+    <p>In <code>da_DK</code> locale, it outputs:</p>
+    <p><code>"1.234.567,89"</code></p>
+  </div>
+
+  <div class="card">
+    <h3>Flags</h3>
+    <ul>
+      <li>
+        <b>#</b>
+        <p>It uses an alternate form.</p>
+        <p>For <code>o</code>, it adds <code>0</code>.</p>
+        <p>For <code>x</code>, it adds <code>0x</code>.</p>
+        <p>For <code>X</code>, it adds <code>0X</code>.</p>
+        <p>Decimal points always show up.</p>
+        <p>This is for float conversions.</p>
+        <p>Trailing zeros stay for <code>g</code>.</p>
+        <p>They stay for <code>G</code> too.</p>
+        <p>For <code>m</code>, it prints <code>strerrorname_np(errno)</code>.</p>
+        <p>This requires a valid <code>errno</code>.</p>
+        <p>Otherwise, it prints <code>errno</code> number.</p>
+      </li>
+      <li>
+        <b>0</b>
+        <p>It pads with zeros.</p>
+        <p>It pads on the left.</p>
+        <p>It ignores <code>0</code> with <code>-</code>.</p>
+        <p>It ignores <code>0</code> with precision.</p>
+        <p>This is for integer conversions.</p>
+      </li>
+      <li>
+        <b>-</b>
+        <p>It left-aligns the output.</p>
+        <p>It pads with spaces.</p>
+        <p>It pads on the right.</p>
+        <p>It overrides the <code>0</code> flag.</p>
+      </li>
+      <li>
+        <b>' '</b> (space)
+        <p>It adds a space.</p>
+        <p>The space goes before numbers.</p>
+        <p>This is for positive numbers.</p>
+      </li>
+      <li>
+        <b>+</b>
+        <p>It prints a sign always.</p>
+        <p>The sign is <code>+</code> or <code>-</code>.</p>
+        <p>It overrides the space flag.</p>
+      </li>
+      <li>
+        <b>'</b> (apostrophe)
+        <p>It groups decimal output digits.</p>
+        <p>It uses thousands grouping characters.</p>
+        <p>This is for non-monetary quantities.</p>
+        <p>It does nothing in <code>"C"</code> locale.</p>
+      </li>
+      <li>
+        <b>I</b>
+        <p>Added in <code>glibc 2.2</code>.</p>
+        <p>It uses alternative output digits.</p>
+        <p>This depends on the locale.</p>
+        <p>Persian locale uses Arabic-Indic digits.</p>
+        <p>This works since <code>glibc 2.2.3</code>.</p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Width</h3>
+    <p>This is an optional number.</p>
+    <p>It sets minimum field width.</p>
+    <p>It pads with spaces.</p>
+    <p>You can write <code>*</code>.</p>
+    <p>Or you can write <code>*m$</code>.</p>
+    <p>The width comes from argument.</p>
+    <p>This argument must be <code>int</code>.</p>
+    <p>Negative width acts as <code>-</code>.</p>
+    <p>Width never cuts the output.</p>
+  </div>
+
+  <div class="card">
+    <h3>Precision</h3>
+    <p>This is an optional period.</p>
+    <p>A number can follow it.</p>
+    <p>You can write <code>*</code>.</p>
+    <p>Or you can write <code>*m$</code>.</p>
+    <p>The precision comes from argument.</p>
+    <p>This argument must be <code>int</code>.</p>
+    <p>Just <code>.</code> means <code>0</code> precision.</p>
+    <p>Negative precision is ignored.</p>
+    <p>It sets minimum integer digits.</p>
+    <p>This is for <code>d</code>, <code>i</code>, <code>o</code>, <code>u</code>, <code>x</code>, <code>X</code>.</p>
+    <p>It sets digits after point.</p>
+    <p>This is for float conversions.</p>
+    <p>It sets maximum string characters.</p>
+    <p>This is for <code>s</code>, <code>S</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Length</h3>
+    <ul>
+      <li><b>hh</b>
+        <p>For signed or unsigned char.</p>
+        <p>Or pointer to signed char.</p>
+      </li>
+      <li><b>h</b>
+        <p>For short or unsigned short.</p>
+        <p>Or pointer to short.</p>
+      </li>
+      <li><b>l</b>
+        <p>For long or unsigned long.</p>
+        <p>Or pointer to long.</p>
+        <p>Or <code>wint_t</code> for <code>c</code>.</p>
+        <p>Or <code>wchar_t</code> for <code>s</code>.</p>
+      </li>
+      <li><b>ll</b>
+        <p>For long long.</p>
+        <p>Or unsigned long long.</p>
+        <p>Or pointer to long long.</p>
+      </li>
+      <li><b>q</b>
+        <p>This is synonym for <code>ll</code>.</p>
+        <p>Do not use in new code.</p>
+      </li>
+      <li><b>L</b>
+        <p>For <code>long double</code>.</p>
+      </li>
+      <li><b>j</b>
+        <p>For <code>intmax_t</code> or <code>uintmax_t</code>.</p>
+      </li>
+      <li><b>wN</b>
+        <p>Introduced in <code>C23</code>.</p>
+        <p>For integer of <code>N</code> bits.</p>
+      </li>
+      <li><b>z</b>
+        <p>For <code>size_t</code> or <code>ssize_t</code>.</p>
+      </li>
+      <li><b>Z</b>
+        <p>This is synonym for <code>z</code>.</p>
+        <p>Do not use in new code.</p>
+      </li>
+      <li><b>t</b>
+        <p>For <code>ptrdiff_t</code>.</p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Specifiers</h3>
+    <ul>
+      <li><b>d, i</b>
+        <p>Prints signed decimal integer.</p>
+      </li>
+      <li><b>o, u, x, X</b>
+        <p>Prints unsigned numbers.</p>
+        <p><code>o</code> is octal.</p>
+        <p><code>u</code> is decimal.</p>
+        <p><code>x</code> is lowercase hex.</p>
+        <p><code>X</code> is uppercase hex.</p>
+      </li>
+      <li><b>e, E</b>
+        <p>Prints double in scientific notation.</p>
+        <p>Uses <code>e</code> or <code>E</code>.</p>
+      </li>
+      <li><b>f, F</b>
+        <p>Prints double in decimal notation.</p>
+        <p><code>F</code> added in <code>SUSv3</code>.</p>
+        <p>Prints infinity or NaN.</p>
+      </li>
+      <li><b>g, G</b>
+        <p>Prints double in <code>f</code> or <code>e</code> style.</p>
+        <p>Uses best format automatically.</p>
+      </li>
+      <li><b>a, A</b>
+        <p>Added in <code>C99</code>.</p>
+        <p>Prints double in hexadecimal notation.</p>
+      </li>
+      <li><b>c</b>
+        <p>Prints a character.</p>
+        <p>Uses <code>unsigned char</code>.</p>
+        <p>With <code>l</code>, prints wide character.</p>
+        <p>It calls <a href="../man3/wcrtomb.3.html">🔗 wcrtomb(3)</a>.</p>
+      </li>
+      <li><b>s</b>
+        <p>Prints a string.</p>
+        <p>With <code>l</code>, prints wide string.</p>
+        <p>It calls <a href="../man3/wcrtomb.3.html">🔗 wcrtomb(3)</a>.</p>
+      </li>
+      <li><b>C</b>
+        <p>Synonym for <code>lc</code>.</p>
+        <p>Do not use this.</p>
+      </li>
+      <li><b>S</b>
+        <p>Synonym for <code>ls</code>.</p>
+        <p>Do not use this.</p>
+      </li>
+      <li><b>p</b>
+        <p>Prints <code>void *</code> pointer.</p>
+        <p>Prints in hexadecimal format.</p>
+      </li>
+      <li><b>n</b>
+        <p>Saves written character count.</p>
+        <p>Saves into the pointer argument.</p>
+        <p>Not supported on bionic library.</p>
+      </li>
+      <li><b>m</b>
+        <p>Prints <code>strerror(errno)</code>.</p>
+        <p>Requires no arguments.</p>
+      </li>
+      <li><b>%</b>
+        <p>Prints a literal <code>%</code> character.</p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Returns</h3>
+    <p>They return printed bytes count.</p>
+    <p>This excludes ending null byte.</p>
+    <p>They return negative on error.</p>
+    <p>They set <code>errno</code> then.</p>
+  </div>
+
+  <div class="card">
+    <h3>Errors</h3>
+    <ul>
+      <li><b>EOVERFLOW</b>
+        <p>Return value exceeds <code>INT_MAX</code>.</p>
+      </li>
+      <li><b>EBADF</b>
+        <p>For <code>dprintf</code> only.</p>
+        <p>The file descriptor is invalid.</p>
+      </li>
+    </ul>
+    <p>See also <a href="../man2/write.2.html">🔗 write(2)</a>.</p>
+    <p>See also <a href="../man3/putwc.3.html">🔗 putwc(3)</a>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Thread Safety</h3>
+    <p>These functions are thread safe.</p>
+    <p>The standard attribute is <code>MT-Safe locale</code>.</p>
+    <p>This applies to <code>printf</code>.</p>
+    <p>It applies to <code>fprintf</code>.</p>
+    <p>It applies to <code>vprintf</code>.</p>
+    <p>It applies to <code>vfprintf</code>.</p>
+    <p>See <a href="../man7/attributes.7.html">🔗 attributes(7)</a>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Standards</h3>
+    <ul>
+      <li>
+        <b>C11, POSIX.1-2008</b>
+        <p>This applies to <code>fprintf</code>.</p>
+        <p>This applies to <code>printf</code>.</p>
+        <p>This applies to <code>vprintf</code>.</p>
+        <p>This applies to <code>vfprintf</code>.</p>
+      </li>
+      <li>
+        <b>GNU, POSIX.1-2008</b>
+        <p>This applies to <code>dprintf</code>.</p>
+        <p>This applies to <code>vdprintf</code>.</p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>History</h3>
+    <ul>
+      <li>
+        <b>C89, POSIX.1-2001</b>
+        <p>This applies to <code>fprintf</code>.</p>
+        <p>This applies to <code>printf</code>.</p>
+        <p>This applies to <code>vprintf</code>.</p>
+        <p>This applies to <code>vfprintf</code>.</p>
+      </li>
+      <li>
+        <b>GNU, POSIX.1-2008</b>
+        <p>This applies to <code>dprintf</code>.</p>
+        <p>This applies to <code>vdprintf</code>.</p>
+      </li>
+      <li>
+        <b>SUSv1, 1994</b>
+        <p>This adds the <code>'</code> flag.</p>
+        <p>This is from X/Open Portability Guide.</p>
+        <p>This is from Issue 4.</p>
+      </li>
+      <li>
+        <b>glibc 2.1</b>
+        <p>This adds length modifiers <code>hh</code>.</p>
+        <p>This adds length modifier <code>j</code>.</p>
+        <p>This adds length modifier <code>t</code>.</p>
+        <p>This adds length modifier <code>z</code>.</p>
+        <p>This adds conversion character <code>a</code>.</p>
+        <p>This adds conversion character <code>A</code>.</p>
+      </li>
+      <li>
+        <b>glibc 2.2</b>
+        <p>This adds conversion character <code>F</code>.</p>
+        <p>It uses <code>C99</code> semantics.</p>
+        <p>This adds flag character <code>I</code>.</p>
+      </li>
+      <li>
+        <b>glibc 2.35</b>
+        <p>This adds alternate form for <code>m</code>.</p>
+        <p>The alternate form is <code>%#m</code>.</p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Warnings</h3>
+    <p>⚠️ Using <code>printf(foo)</code> is bad.</p>
+    <p>⚠️ The variable <code>foo</code> can have <code>%</code>.</p>
+    <p>⚠️ This creates a security hole.</p>
+    <p>⚠️ User input might have <code>%n</code>.</p>
+    <p>⚠️ This writes to memory.</p>
+  </div>
+
+  <div class="card">
+    <h3>Examples</h3>
+    <p>Print Pi to 5 places:</p>
+    <pre><code>#include &lt;math.h&gt;
+#include &lt;stdio.h&gt;
+fprintf(stdout, "pi = %.5f\n", 4 * atan(1.0));</code></pre>
+    <p>Print weekday and month:</p>
+    <pre><code>#include &lt;stdio.h&gt;
+fprintf(stdout, "%s, %s %d, %.2d:%.2d\n",
+        weekday, month, day, hour, min);</code></pre>
+    <p>International format uses locale:</p>
+    <pre><code>#include &lt;stdio.h&gt;
+fprintf(stdout, format,
+        weekday, month, day, hour, min);</code></pre>
+    <p>Using format string:</p>
+    <pre><code>"%1$s, %3$d. %2$s, %4$d:%5$.2d\n"</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Contacts</h3>
+    <p>📅 Linux man-pages 6.19 date: 2026-02-16</p>
+    <p>📅 HTML rendering date: 2026-09-09</p>
+    <p>✉️ Email questions to: <a href="mailto:man-pages@man7.org">✉️ man-pages@man7.org</a></p>
+    <p>🔗 Main website: <a href="../../../index.html">🔗 man7.org</a></p>
+    <p>🔗 Manual pages project: <a href="../index.html">🔗 man-pages</a></p>
+    <p>🔗 Training by <a href="https://man7.org/mtk/index.html">🔗 Michael Kerrisk</a>:</p>
+    <p>🔗 Program training link: <a href="http://man7.org/training/">🔗 Linux/UNIX system programming training</a></p>
+    <p>🔗 Course training link: <a href="https://man7.org/training/">🔗 here</a></p>
+    <p>🔗 Book link: <a href="https://man7.org/tlpi/">🔗 The Linux Programming Interface</a></p>
+    <p>🔗 Hosting link: <a href="https://www.jambit.com/index_en.html">🔗 jambit GmbH</a></p>
+    <p>🔗 Download project: <a href="https://www.kernel.org/doc/man-pages/">🔗 https://www.kernel.org/doc/man-pages/</a></p>
+    <p>🔗 Report bugs: <a href="https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/CONTRIBUTING">🔗 https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/CONTRIBUTING</a></p>
+    <p>🔗 Tarball download: <a href="https://mirrors.edge.kernel.org/pub/linux/docs/man-pages/">🔗 https://mirrors.edge.kernel.org/pub/linux/docs/man-pages/</a></p>
+    <p>Tarball file is <code>man-pages-6.19.tar.gz</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Related</h3>
+    <div class="link-grid">
+      <a href="../man1/bash.1.html">🔗 bash(1)</a>
+      <a href="../man1/find.1.html">🔗 find(1)</a>
+      <a href="../man1/gawk.1.html">🔗 gawk(1)</a>
+      <a href="../man1/hexdump.1.html">🔗 hexdump(1)</a>
+      <a href="../man1/printf.1.html">🔗 printf(1)</a>
+      <a href="../man1/ps.1.html">🔗 ps(1)</a>
+      <a href="../man1/time.1.html">🔗 time(1)</a>
+      <a href="../man2/perf_event_open.2.html">🔗 perf_event_open(2)</a>
+      <a href="../man3/asprintf.3.html">🔗 asprintf(3)</a>
+      <a href="../man3/avc_init.3.html">🔗 avc_init(3)</a>
+      <a href="../man3/curs_printw.3x.html">🔗 curs_printw(3x)</a>
+      <a href="../man3/err.3.html">🔗 err(3)</a>
+      <a href="../man3/errno.3.html">🔗 errno(3)</a>
+      <a href="../man3/error.3.html">🔗 error(3)</a>
+      <a href="../man3/FILE.3type.html">🔗 FILE(3type)</a>
+      <a href="../man3/form_field_validation.3x.html">🔗 form_field_validation(3x)</a>
+      <a href="../man3/fwide.3.html">🔗 fwide(3)</a>
+      <a href="../man3/gcvt.3.html">🔗 gcvt(3)</a>
+      <a href="../man3/intmax_t.3type.html">🔗 intmax_t(3type)</a>
+      <a href="../man3/intN_t.3type.html">🔗 intN_t(3type)</a>
+      <a href="../man3/intptr_t.3type.html">🔗 intptr_t(3type)</a>
+      <a href="../man3/localeconv.3.html">🔗 localeconv(3)</a>
+      <a href="../man3/lttng-ust.3.html">🔗 lttng-ust(3)</a>
+      <a href="../man3/lttng_ust_tracef.3.html">🔗 lttng_ust_tracef(3)</a>
+      <a href="../man3/lttng_ust_tracelog.3.html">🔗 lttng_ust_tracelog(3)</a>
+      <a href="../man3/numa.3.html">🔗 numa(3)</a>
+      <a href="../man3/pmnotifyerr.3.html">🔗 pmnotifyerr(3)</a>
+      <a href="../man3/pmnumberstr.3.html">🔗 pmnumberstr(3)</a>
+      <a href="../man3/pmprintf.3.html">🔗 pmprintf(3)</a>
+      <a href="../man3/printf.h.3head.html">🔗 printf.h(3head)</a>
+      <a href="../man3/ptrdiff_t.3type.html">🔗 ptrdiff_t(3type)</a>
+      <a href="../man3/rpc.3.html">🔗 rpc(3)</a>
+      <a href="../man3/scanf.3.html">🔗 scanf(3)</a>
+      <a href="../man3/sd_bus_error.3.html">🔗 sd_bus_error(3)</a>
+      <a href="../man3/sd_bus_message_new_method_error.3.html">🔗 sd_bus_message_new_method_error(3)</a>
+      <a href="../man3/sd-daemon.3.html">🔗 sd-daemon(3)</a>
+      <a href="../man3/sd-id128.3.html">🔗 sd-id128(3)</a>
+      <a href="../man3/sd_id128_to_string.3.html">🔗 sd_id128_to_string(3)</a>
+      <a href="../man3/sd_journal_print.3.html">🔗 sd_journal_print(3)</a>
+      <a href="../man3/sd_journal_stream_fd.3.html">🔗 sd_journal_stream_fd(3)</a>
+      <a href="../man3/selinux_set_callback.3.html">🔗 selinux_set_callback(3)</a>
+      <a href="../man3/setbuf.3.html">🔗 setbuf(3)</a>
+      <a href="../man3/size_t.3type.html">🔗 size_t(3type)</a>
+      <a href="../man3/snprintf.3.html">🔗 snprintf(3)</a>
+      <a href="../man3/sprintf.3.html">🔗 sprintf(3)</a>
+      <a href="../man3/sscanf.3.html">🔗 sscanf(3)</a>
+      <a href="../man3/stdarg.3.html">🔗 stdarg(3)</a>
+      <a href="../man3/stdin.3.html">🔗 stdin(3)</a>
+      <a href="../man3/stdio.3.html">🔗 stdio(3)</a>
+      <a href="../man3/syslog.3.html">🔗 syslog(3)</a>
+      <a href="../man3/uuid_parse.3.html">🔗 uuid_parse(3)</a>
+      <a href="../man3/void.3type.html">🔗 void(3type)</a>
+      <a href="../man3/wprintf.3.html">🔗 wprintf(3)</a>
+      <a href="../man5/terminfo.5.html">🔗 terminfo(5)</a>
+      <a href="../man7/locale.7.html">🔗 locale(7)</a>
+      <a href="../man7/rpm-queryformat.7.html">🔗 rpm-queryformat(7)</a>
+      <a href="../man7/signal-safety.7.html">🔗 signal-safety(7)</a>
+      <a href="../man7/system_data_types.7.html">🔗 system_data_types(7)</a>
+      <a href="../man8/btrfstune.8.html">🔗 btrfstune(8)</a>
+    </div>
+  </div>
+
+</div>

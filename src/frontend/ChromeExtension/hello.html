@@ -66,14 +66,14 @@
         <span id="cachePagesLabel">Save pages</span>
         <div id="cachePagesControl">
           <span id="cachePagesValue">On</span>
-          <button id="cachePagesToggle" type="button" role="switch" aria-checked="true" aria-labelledby="cachePagesLabel cachePagesValue" data-tip="Remember pages you already made easy">
+          <button id="cachePagesToggle" type="button" role="switch" aria-checked="true" aria-labelledby="cachePagesLabel cachePagesValue" data-tip="Remember pages you already saved">
             <span class="toggleThumb" aria-hidden="true"></span>
           </button>
         </div>
       </div>
 
       <div id="actionRow">
-        <button id="simplifyBtn" type="button" data-tip="Make easy">Make easy</button>
+        <button id="simplifyBtn" type="button" data-tip="Apply changes to this page">Make easy</button>
         <button id="refreshBtn" type="button" aria-label="Refresh" data-tip="Make this page easy again" hidden>
           <svg class="refresh-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M20 12a8 8 0 1 1-2.7-5.98" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -85,7 +85,7 @@
       <p id="pinHint" hidden>Pin Aphasia Helper for easier access</p>
     </div>
 
-    <!-- ================= settings view (default hidden) ================= -->
+    <!-- ================= 设置视图 (默认隐藏) ================= -->
     <div id="settingsView" hidden>
       <div id="settingsHeader">
         <button id="backBtn" type="button" aria-label="Back" data-tip="Back">
@@ -99,9 +99,9 @@
       <div class="settings-group">
         <label>API Tokens</label>
         <div class="token-row">
-          <div id="tokenBalance" class="token-balance" aria-live="polite">💎 5</div>
+          <div id="tokenBalance" class="token-balance" aria-live="polite"> 5</div>
           <button id="addTokenBtn" type="button" class="add-token-btn" data-tip="Get more tokens">
-            ➕ Add
+            + Add
           </button>
         </div>
         <p class="settings-desc">Tokens are used for AI simplification.</p>
@@ -118,7 +118,6 @@
 
       <div class="settings-group">
         <div id="largePagesRow">
-          
           <span id="largePagesLabel">Allow big pages</span>
           <div id="largePagesControl">
             <span id="largePagesValue">Off</span>
@@ -139,11 +138,9 @@
         <h3 class="modal-title">Get Tokens</h3>
         <div class="plan-options">
           <button class="plan-btn" data-tokens="100" data-price="5.00">
-            <span class="plan-icon">💎</span>
-            <span class="plan-text">100 Tokens<br><small>$5.00</small></span>
+              <span class="plan-text">100 Tokens<br><small>$5.00</small></span>
           </button>
           <button class="plan-btn" data-tokens="500" data-price="20.00">
-            <span class="plan-icon">💎</span>
             <span class="plan-text">500 Tokens<br><small>$20.00</small></span>
           </button>
         </div>
@@ -175,7 +172,6 @@
       </div>
 
     </div>
-
 
     <script src="popup.js"></script>
   </body>

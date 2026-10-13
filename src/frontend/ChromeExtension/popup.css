@@ -640,19 +640,22 @@ button:focus-visible {
 }
 
 .pay-btn {
-  background: #107c41; 
-  color: white;
-  border: none;
+  background: var(--primary-bg); 
+  color: var(--primary-text);    
+  border: 2px solid var(--primary-bg); 
   font-size: 20px;
+  font-weight: 700;              
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 16px;
+  border-radius: 8px;           
 }
 
 .pay-btn:hover {
-  background: #0c6132;
+  background: var(--muted);      
+  border-color: var(--muted);
 }
 
 .modal-close-btn {

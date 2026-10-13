@@ -26,7 +26,7 @@ To ensure the completeness and timely delivery of the final Demo, the team decid
 ### 2.1 Fake Workflow Design (Insights from me and Khang)
 The entire purchase process will be completed in a closed loop within the settings page in the sidepanel:
 
-1. **Entry Point Display:** The sidepanel displays a static "virtual balance" (e.g., 💎 Tokens: 5), accompanied by a prominent "➕ Add" button.
+1. **Entry Point Display:** The sidepanel displays a static "virtual balance" (e.g.,  Tokens: 5), accompanied by a prominent "➕ Add" button.
 2. **Mock Plan Selection:** Upon clicking the button, instead of routing to a new page, a modal is invoked. The modal displays minimalist purchase options (e.g., "100 Tokens - $5.00").
 3. **Mock Checkout Experience:** After selecting a purchase option, a confirmation pop-up is displayed containing a simulated payment method (like an Apple Pay or Google Pay icon).
 4. **Status Feedback:** After clicking to pay, the frontend simulates a 1.5-second loading state via a timer (`setTimeout`), followed by a success prompt, and immediately updates the "virtual balance" displayed in the sidepanel. This provides a complete, closed-loop experience for the user (and the final demo) without requiring backend support.

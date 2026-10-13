@@ -20,6 +20,8 @@ const autoSimplifyValue = document.getElementById("autoSimplifyValue");
 const cachePagesToggle = document.getElementById("cachePagesToggle");
 const cachePagesValue = document.getElementById("cachePagesValue");
 const providerSelect = document.getElementById("providerSelect");
+const largePagesToggle = document.getElementById("largePagesToggle");
+const largePagesValue = document.getElementById("largePagesValue");
 
 const tokenBalance = document.getElementById("tokenBalance");
 const addTokenBtn = document.getElementById("addTokenBtn");
@@ -43,11 +45,13 @@ const STATUS_DONE = "DONE!";
 const STATUS_SERVER = "Cannot connect. Try later.";
 const STATUS_LLM = "Cannot make words easier. Try later.";
 const STATUS_PAGE = "Cannot read this page. Open another page.";
-
-
+const STATUS_TOO_LARGE = "This page is too big. You can allow big pages in Settings.";
+const STATUS_BLOCKED = "This app cannot be made easy. Try a normal web page.";
 
 function messageForFailure(code) {
   if (code === "page") return STATUS_PAGE;
+  if (code === "too_large") return STATUS_TOO_LARGE;
+  if (code === "blocked") return STATUS_BLOCKED;
   if (code === 0 || code === 502) return STATUS_SERVER;
   return STATUS_LLM;
 }
@@ -59,6 +63,7 @@ let currentState = "ready";
 let autoSimplify = false;
 let simplifyLevel = 2;
 let cachePages = true;
+let allowLargePages = false;
 let processingWatchGen = 0;
 
 function clampLevel(value) {
@@ -84,6 +89,7 @@ function setPrefsDisabled(disabled) {
   if (levelSlider) levelSlider.disabled = disabled;
   if (autoSimplifyToggle) autoSimplifyToggle.disabled = disabled;
   if (cachePagesToggle) cachePagesToggle.disabled = disabled;
+  if (largePagesToggle) largePagesToggle.disabled = disabled;
 }
 
 function renderAutoSimplify() {
@@ -104,6 +110,15 @@ function renderCachePages() {
   }
 }
 
+function renderLargePages() {
+  if (largePagesValue) {
+    largePagesValue.textContent = allowLargePages ? "On" : "Off";
+  }
+  if (largePagesToggle) {
+    largePagesToggle.setAttribute("aria-checked", allowLargePages ? "true" : "false");
+  }
+}
+
 function renderLevel() {
   if (levelSlider) levelSlider.value = String(simplifyLevel);
 }
@@ -115,6 +130,7 @@ function setState(state, code) {
     showOnlyIcon("ready");
     statusEl.textContent = STATUS_READY;
     simplifyBtn.textContent = LABEL_MAIN;
+    simplifyBtn.dataset.tip = "Apply changes to this page";
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);
@@ -126,6 +142,7 @@ function setState(state, code) {
     showOnlyIcon("spinner");
     statusEl.textContent = STATUS_PROCESSING;
     simplifyBtn.textContent = LABEL_MAIN;
+    simplifyBtn.dataset.tip = "Processing, please wait...";
     simplifyBtn.disabled = true;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(true);
@@ -137,6 +154,7 @@ function setState(state, code) {
     showOnlyIcon("done");
     statusEl.textContent = STATUS_DONE;
     simplifyBtn.textContent = LABEL_RESTORE;
+    simplifyBtn.dataset.tip = "Revert to original page";
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "restore";
     setPrefsDisabled(false);
@@ -148,6 +166,7 @@ function setState(state, code) {
     showOnlyIcon("error");
     statusEl.textContent = messageForFailure(code);
     simplifyBtn.textContent = LABEL_RETRY;
+    simplifyBtn.dataset.tip = "Try simplifying again";
     simplifyBtn.disabled = false;
     simplifyBtn.dataset.mode = "simplify";
     setPrefsDisabled(false);
@@ -174,7 +193,7 @@ function sendToTab(tabId, message) {
 
 function renderTokens() {
   if (tokenBalance) {
-    tokenBalance.textContent = `💎 ${userTokens}`;
+    tokenBalance.textContent = ` ${userTokens}`;
   }
 }
 
@@ -182,6 +201,7 @@ async function loadPrefs() {
   if (!chrome.storage || !chrome.storage.local) {
     renderAutoSimplify();
     renderCachePages();
+    renderLargePages();
     renderLevel();
     renderTokens();
     return;
@@ -198,6 +218,7 @@ async function loadPrefs() {
   autoSimplify = Boolean(stored.autoSimplify);
   simplifyLevel = clampLevel(stored.simplifyLevel);
   cachePages = Boolean(stored.cachePages);
+  allowLargePages = Boolean(stored.allowLargePages);
   llmProvider = stored.llmProvider;
   userTokens = Number(stored.userTokens);
   
@@ -205,6 +226,7 @@ async function loadPrefs() {
   
   renderAutoSimplify();
   renderCachePages();
+  renderLargePages();
   renderLevel();
   renderTokens();
 }
@@ -222,10 +244,16 @@ async function saveCachePages(value) {
   if (!chrome.storage || !chrome.storage.local) return;
   await chrome.storage.local.set({ cachePages });
   if (cachePages) return;
-  // Turning it Off should not leave saved pages sitting on disk.
   chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
     void chrome.runtime.lastError;
   });
+}
+
+async function saveLargePages(value) {
+  allowLargePages = Boolean(value);
+  renderLargePages();
+  if (!chrome.storage || !chrome.storage.local) return;
+  await chrome.storage.local.set({ allowLargePages });
 }
 
 async function saveSimplifyLevel(value) {
@@ -277,9 +305,6 @@ async function watchProcessing() {
   tick();
 }
 
-// messageType lets Refresh reuse this whole flow (processing state, the
-// busy/stale race handling, the status fallback) while asking content.js for
-// a forced re-simplify instead of the normal cache-aware one.
 async function runSimplify(messageType = "RUN_SIMPLIFY") {
   setState("processing");
 
@@ -392,10 +417,9 @@ async function updatePinHint() {
 }
 
 // ----------------------------------------
-// logic for switching between main view and settings view, and handling model selection changes
+// logic for switching between main view and settings view
 // ----------------------------------------
 
-// click settings button to show settings view
 if (settingsBtnTopLeft) {
   settingsBtnTopLeft.addEventListener("click", () => {
     mainView.hidden = true;
@@ -404,7 +428,6 @@ if (settingsBtnTopLeft) {
   });
 }
 
-// click back button to return to main view
 if (backBtn) {
   backBtn.addEventListener("click", () => {
     settingsView.hidden = true;
@@ -413,13 +436,11 @@ if (backBtn) {
   });
 }
 
-// listen for model selection change
 if (providerSelect) {
   providerSelect.addEventListener("change", async (e) => {
     llmProvider = e.target.value;
     if (chrome.storage && chrome.storage.local) {
       await chrome.storage.local.set({ llmProvider });
-      // clear cache after switching model to prevent old model's cache from interfering with new model's response
       chrome.runtime.sendMessage({ type: "CACHE_CLEAR" }, () => {
         void chrome.runtime.lastError;
       });
@@ -461,6 +482,13 @@ if (cachePagesToggle) {
   });
 }
 
+if (largePagesToggle) {
+  largePagesToggle.addEventListener("click", () => {
+    if (currentState === "processing" || largePagesToggle.disabled) return;
+    saveLargePages(!allowLargePages);
+  });
+}
+
 if (levelSlider) {
   levelSlider.addEventListener("input", () => {
     if (currentState === "processing" || levelSlider.disabled) return;
@@ -482,19 +510,11 @@ loadPrefs().then(() => {
 });
 updatePinHint();
 
-// Kill any in-flight watchProcessing() loop before re-reading status.
-// Otherwise a 400ms poll from the previous page can still land after
-// navigation and treat "no content script" as an error.
 function resyncFromTab() {
   processingWatchGen += 1;
   syncFromTab();
 }
 
-// The side panel stays mounted across tab switches and navigations — unlike
-// the old popup, which was destroyed and recreated every time it opened, so
-// a fresh syncFromTab() on load was enough. Nothing else re-checks status on
-// its own, so without these listeners the panel just keeps showing whatever
-// tab happened to be active when it first loaded.
 if (chrome.tabs && chrome.tabs.onActivated) {
   chrome.tabs.onActivated.addListener(() => {
     resyncFromTab();
@@ -508,10 +528,6 @@ if (chrome.tabs && chrome.tabs.onUpdated) {
   });
 }
 
-// content.js pushes this whenever its state changes. Needed because a tab can
-// start simplifying on its own (Auto) after the panel has already synced and
-// been told nothing was happening — polling alone never catches that, since
-// watchProcessing() only runs once the panel already believes work is underway.
 if (chrome.runtime && chrome.runtime.onMessage) {
   chrome.runtime.onMessage.addListener((message) => {
     if (message && message.type === "STATUS_CHANGED") {
@@ -550,7 +566,6 @@ if (closeCheckoutBtn) {
   });
 }
 
-// user selects a purchase plan
 planBtns.forEach(btn => {
   btn.addEventListener("click", () => {
     const tokens = parseInt(btn.getAttribute("data-tokens"), 10);
@@ -558,7 +573,7 @@ planBtns.forEach(btn => {
     selectedPlanTokens = tokens;
     
     if (checkoutSummary) {
-      checkoutSummary.innerHTML = `You are getting:<br><strong>💎 ${tokens} Tokens</strong><br>for $${price}`;
+      checkoutSummary.innerHTML = `You are getting:<br><strong> ${tokens} Tokens</strong><br>for $${price}`;
     }
     
     hideAllModals();
@@ -566,15 +581,12 @@ planBtns.forEach(btn => {
   });
 });
 
-// user confirms the purchase, simulating a payment process and updating the token balance
 if (payBtn) {
   payBtn.addEventListener("click", () => {
     hideAllModals();
     loadingModal.hidden = false;
     
-    // simulate a 1.5s delay for "processing" the payment
     setTimeout(async () => {
-      // Update the user's token balance
       userTokens += selectedPlanTokens;
       renderTokens();
       
@@ -589,6 +601,6 @@ if (payBtn) {
         modalOverlay.hidden = true;
       }, 1500);
       
-    }, 1500); //
+    }, 1500);
   });
 }

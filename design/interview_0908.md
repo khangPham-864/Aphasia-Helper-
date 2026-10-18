@@ -1,0 +1,314 @@
+# Interview Transcript - 09/08
+
+## Part 1 (00:00.000 - 20:46.000)
+
+- **[00:00.000 --> 00:02.000]** You're an expert in video game.
+- **[00:02.000 --> 00:04.000]** Am I able to edit this?
+- **[00:08.000 --> 00:10.000]** I've never used Notion.
+- **[00:10.000 --> 00:12.000]** Yeah, I...
+- **[00:12.000 --> 00:14.000]** I just open it and
+- **[00:14.000 --> 00:16.000]** there's just Notion and I...
+- **[00:20.000 --> 00:22.000]** Give me a second, sorry.
+- **[00:31.000 --> 00:33.000]** This guy.
+- **[00:39.000 --> 00:41.000]** So...
+- **[00:43.000 --> 00:45.000]** Yeah.
+- **[00:45.000 --> 00:49.000]** So what we're going to do is what's called a pluralistic walkthrough.
+- **[00:49.000 --> 00:51.000]** Yeah.
+- **[00:52.000 --> 00:54.000]** Sorry.
+- **[01:00.000 --> 01:02.000]** Against the requirements established.
+- **[01:12.000 --> 01:14.000]** So Nielsen's usability heuristics.
+- **[01:17.000 --> 01:19.000]** Have you done an ACI?
+- **[01:19.000 --> 01:21.000]** Yeah, I've done it before.
+- **[01:21.000 --> 01:24.000]** So you remember Nielsen's usability heuristics?
+- **[01:24.000 --> 01:26.000]** Yeah.
+- **[01:27.000 --> 01:29.000]** Not so sure now.
+- **[01:30.000 --> 01:32.000]** Yeah.
+- **[01:36.000 --> 01:40.000]** So he created a series of 10 usability heuristics.
+- **[01:40.000 --> 01:41.000]** Oh yeah.
+- **[01:41.000 --> 01:45.000]** So visibility is just inside this match between real world.
+- **[01:45.000 --> 01:50.000]** And this is probably one of the best ways of...
+- **[01:50.000 --> 01:54.000]** Because he defines all of those here.
+- **[01:54.000 --> 01:56.000]** Design should always be this.
+- **[01:56.000 --> 01:58.000]** So effectively what you would do
+- **[01:58.000 --> 02:03.000]** is you create a sheet of paper that has this plus this.
+- **[02:03.000 --> 02:06.000]** And we're going to give that to all of the experts
+- **[02:06.000 --> 02:10.000]** and say we're evaluating usability against these things.
+- **[02:10.000 --> 02:13.000]** So as we go through the extension
+- **[02:13.000 --> 02:17.000]** each step we'll go through, look at a screen
+- **[02:17.000 --> 02:20.000]** and go how does it comply with all of these?
+- **[02:20.000 --> 02:22.000]** We'll identify any issues.
+- **[02:22.000 --> 02:27.000]** But we're doing that from the perspective of a person living with affection.
+- **[02:28.000 --> 02:30.000]** Okay.
+- **[02:38.000 --> 02:40.000]** Cool.
+- **[02:40.000 --> 02:43.000]** So that's going to be our kind of structured expert review.
+- **[02:43.000 --> 02:45.000]** But it's two things.
+- **[02:45.000 --> 02:47.000]** It's against system requirements
+- **[02:47.000 --> 02:50.000]** and against usability heuristics.
+- **[02:50.000 --> 02:53.000]** So we'll have a piece of paper with these on
+- **[02:53.000 --> 02:59.000]** and then a piece of paper with what your system requirements were.
+- **[02:59.000 --> 03:01.000]** So we've got that all defined.
+- **[03:01.000 --> 03:05.000]** And then as a group we'll go through it step by step.
+- **[03:05.000 --> 03:07.000]** We'll give you feedback on that.
+- **[03:07.000 --> 03:09.000]** So that's cool.
+- **[03:09.000 --> 03:12.000]** So this is your requirements simplified language 180%.
+- **[03:12.000 --> 03:13.000]** It's great.
+- **[03:13.000 --> 03:15.000]** So you've got it all kind of set out.
+- **[03:15.000 --> 03:17.000]** You're almost ready to go.
+- **[03:17.000 --> 03:20.000]** All you have to do is go through this page.
+- **[03:23.000 --> 03:25.000]** Okay.
+- **[03:35.000 --> 03:37.000]** What was your student number again?
+- **[03:37.000 --> 03:39.000]** It's 4939.
+- **[03:39.000 --> 03:41.000]** Double four.
+- **[03:47.000 --> 03:49.000]** That's me.
+- **[03:50.000 --> 03:54.000]** So I just sent through to you that page so you can create that.
+- **[03:54.000 --> 03:56.000]** Yeah, cool.
+- **[03:56.000 --> 03:58.000]** And so we'll go through and check against all of those things.
+- **[03:58.000 --> 04:00.000]** So that sounds good.
+- **[04:00.000 --> 04:02.000]** Cool.
+- **[04:02.000 --> 04:04.000]** The sessions look 45 minutes hard.
+- **[04:04.000 --> 04:06.000]** So I've got 50.
+- **[04:06.000 --> 04:08.000]** Which is good.
+- **[04:10.000 --> 04:12.000]** Session structure.
+- **[04:12.000 --> 04:14.000]** Interface entry and main point.
+- **[04:14.000 --> 04:16.000]** Yeah.
+- **[04:16.000 --> 04:18.000]** Cool module.
+- **[04:19.000 --> 04:23.000]** I just divide the mojo in different parts.
+- **[04:26.000 --> 04:30.000]** So you're still doing the structural transformations.
+- **[04:30.000 --> 04:32.000]** Audio recording transcript.
+- **[04:32.000 --> 04:34.000]** That looks good.
+- **[04:34.000 --> 04:38.000]** So the audio recording will be good.
+- **[04:38.000 --> 04:43.000]** If we do this on Zoom then we'll get everyone's audio happening automatically.
+- **[04:43.000 --> 04:47.000]** Because there's speech pathologists that are based at Hurston at the hospital.
+- **[04:48.000 --> 04:50.000]** Okay.
+- **[04:50.000 --> 04:52.000]** So that's looking really good.
+- **[04:52.000 --> 04:54.000]** I think that will work quite well.
+- **[04:54.000 --> 04:56.000]** Yeah, and this for interview.
+- **[04:56.000 --> 05:00.000]** And we still have already, my team is down the prototype design.
+- **[05:00.000 --> 05:03.000]** Can you give some UI some suggestions?
+- **[05:03.000 --> 05:05.000]** Yeah, let's have a look.
+- **[05:18.000 --> 05:20.000]** Yeah.
+- **[05:20.000 --> 05:22.000]** You can show them.
+- **[05:22.000 --> 05:24.000]** Yeah, thanks.
+- **[05:34.000 --> 05:38.000]** So the original UI was just like this very basic.
+- **[05:40.000 --> 05:42.000]** So we created two different designs.
+- **[05:42.000 --> 05:44.000]** So this is like one of them by me.
+- **[05:44.000 --> 05:46.000]** So clear text is all the same serif.
+- **[05:46.000 --> 05:48.000]** Like a large blue button.
+- **[05:48.000 --> 05:50.000]** So it's like simplify.
+- **[05:50.000 --> 05:54.000]** And then there's multi-click simplify which switches to this one to show the original again.
+- **[05:54.000 --> 05:57.000]** And then you have like a little options slider here.
+- **[05:57.000 --> 05:59.000]** Like what level of simplification you want.
+- **[05:59.000 --> 06:01.000]** Anything, I think.
+- **[06:01.000 --> 06:03.000]** There's not many like icons on here.
+- **[06:03.000 --> 06:05.000]** I'm not sure if I can put it out there.
+- **[06:05.000 --> 06:09.000]** I think that's where we could ask the speech pathologists what would make sense.
+- **[06:09.000 --> 06:11.000]** Yeah, I wasn't sure what I could put.
+- **[06:11.000 --> 06:13.000]** I thought for some simple standard dance it could be good.
+- **[06:13.000 --> 06:15.000]** I think that's a good start.
+- **[06:15.000 --> 06:17.000]** Simple standard dance.
+- **[06:32.000 --> 06:37.000]** What we've sometimes used, and I don't know if I can find one.
+- **[06:37.000 --> 06:41.000]** It's like you've got to come up with key lines.
+- **[06:41.000 --> 06:43.000]** A lot of lines.
+- **[06:43.000 --> 06:45.000]** And then more lines.
+- **[06:47.000 --> 06:49.000]** I could probably create something.
+- **[06:49.000 --> 06:51.000]** It's basically catholic.
+- **[06:51.000 --> 06:53.000]** Exactly.
+- **[06:53.000 --> 06:57.000]** And we'll put, you kind of only need the one on each end.
+- **[06:57.000 --> 06:59.000]** Simple standard.
+- **[06:59.000 --> 07:03.000]** And then people will get the idea that the final middle is in between.
+- **[07:03.000 --> 07:07.000]** And I have left a space there for where the errors and the information will go.
+- **[07:07.000 --> 07:12.000]** When you click simplify, it can't be working on it or whatever the feedback is at that point.
+- **[07:14.000 --> 07:18.000]** The other designers are this one here.
+- **[07:18.000 --> 07:20.000]** And so this is a slightly different one.
+- **[07:20.000 --> 07:23.000]** So it doesn't include the level of simplification.
+- **[07:23.000 --> 07:25.000]** I'm not sure if we can add it.
+- **[07:25.000 --> 07:29.000]** The idea for this one is it has an auto-simplify feature that you can activate.
+- **[07:29.000 --> 07:32.000]** And it's got two separate levels instead as well.
+- **[07:32.000 --> 07:34.000]** Yeah, okay, cool.
+- **[07:34.000 --> 07:39.000]** Again, I think this is one of the things that we can do with speech paths to see which one.
+- **[07:39.000 --> 07:46.000]** I will try and see if I can get Phil, he's a person living with aphasia, to come along and get his views on as well.
+- **[07:46.000 --> 07:52.000]** When Phil speaks, because he has aphasia, the words don't come very easily.
+- **[07:52.000 --> 07:56.000]** And he's very on top of the state.
+- **[07:56.000 --> 08:00.000]** He's built recently with LRI and Designing.
+- **[08:00.000 --> 08:04.000]** And they have resources for people with aphasia.
+- **[08:04.000 --> 08:06.000]** He will be very helpful.
+- **[08:06.000 --> 08:09.000]** It's just that it might be difficult for him to get the content.
+- **[08:09.000 --> 08:11.000]** But that's okay.
+- **[08:11.000 --> 08:15.000]** I'll see if he's available to come as well.
+- **[08:15.000 --> 08:17.000]** And I think this is...
+- **[08:19.000 --> 08:23.000]** And I was going to ask you, what do you think about auto-simplify as a feature?
+- **[08:23.000 --> 08:26.000]** Because my worry wasn't from an ethical concern.
+- **[08:26.000 --> 08:30.000]** Every time a person with aphasia goes to a page, it just simplifies immediately.
+- **[08:30.000 --> 08:34.000]** It will hold them back from improving.
+- **[08:34.000 --> 08:41.000]** Having a time where they try to read the more complex page and it has to be there to actively go and simplify might be better.
+- **[08:41.000 --> 08:47.000]** Again, we struggled with this as well in our project and how we do that.
+- **[08:47.000 --> 08:51.000]** Because we did have things like auto-simplify built into the page.
+- **[08:51.000 --> 08:53.000]** It will always simplify.
+- **[08:53.000 --> 08:58.000]** I think it's good to propose it.
+- **[08:58.000 --> 09:03.000]** I think that there will be some people who will go, yes, I just want this turned on all the time.
+- **[09:03.000 --> 09:05.000]** So really it's about autonomy.
+- **[09:05.000 --> 09:09.000]** How do we make sure that it's easy for people to go and change that?
+- **[09:09.000 --> 09:13.000]** Is it giving people autonomy to allow them to choose to auto-simplify?
+- **[09:13.000 --> 09:15.000]** Or is it taking autonomy away by having it auto-simplified?
+- **[09:15.000 --> 09:19.000]** So I think it actually is giving people autonomy.
+- **[09:20.000 --> 09:24.000]** So long as they know and it's easy for them to go and change.
+- **[09:24.000 --> 09:28.000]** So design like this where it's right there and it's somewhere else.
+- **[09:28.000 --> 09:32.000]** I think that works.
+- **[09:32.000 --> 09:36.000]** And I think you'll get different perceptions on this.
+- **[09:36.000 --> 09:42.000]** But that's where making the choice easy for people is actually smart.
+- **[09:43.000 --> 09:49.000]** Between having two buttons of design like this versus the single button approach.
+- **[09:49.000 --> 09:51.000]** Which one do you think is better?
+- **[09:51.000 --> 09:53.000]** I actually think this is better.
+- **[09:53.000 --> 09:55.000]** I think this makes it a bit easier.
+- **[09:55.000 --> 09:59.000]** But you still want that kind of very simple button.
+- **[10:00.000 --> 10:12.000]** I want to ask about the position of the pop-up.
+- **[10:12.000 --> 10:20.000]** So what do you think about when you click onto the extension and pop-up?
+- **[10:20.000 --> 10:24.000]** So how would the people with the pop-up?
+- **[10:25.000 --> 10:31.000]** They would often find this a bit complex to distinguish between a pop-up and an alternate approach.
+- **[10:31.000 --> 10:38.000]** The way that we approach it is to have the slider kind of easier inside as opposed to the pop-up.
+- **[10:38.000 --> 10:45.000]** Or the alternative is to kind of make sure, and this is really hard,
+- **[10:45.000 --> 10:50.000]** make sure this is contrasting to the other elements of the pop-up.
+- **[10:51.000 --> 10:57.000]** But again, we can get people's views on what they want to be able to do.
+- **[10:57.000 --> 10:59.000]** Am I able to move the pop-up around?
+- **[10:59.000 --> 11:01.000]** No, no, no.
+- **[11:01.000 --> 11:05.000]** Because in some respects what they don't want is the content of the page.
+- **[11:05.000 --> 11:10.000]** So having them solve that with slides app, which is the content of the browser,
+- **[11:10.000 --> 11:13.000]** of course, is sometimes a bit of a problem.
+- **[11:13.000 --> 11:16.000]** Does that make any sense?
+- **[11:16.000 --> 11:19.000]** I think that's still a good answer.
+- **[11:19.000 --> 11:24.000]** But if you look at some of these tools and see how that slides out,
+- **[11:24.000 --> 11:27.000]** that makes it easier for people to control it.
+- **[11:27.000 --> 11:30.000]** Does it make it just as easy?
+- **[11:30.000 --> 11:32.000]** One question.
+- **[11:32.000 --> 11:36.000]** So if you press into the extension and the slider,
+- **[11:36.000 --> 11:47.000]** does the simplified page content would be insufficient because it's nested into a narrow state?
+- **[11:47.000 --> 11:50.000]** How do you think about it?
+- **[11:50.000 --> 11:53.000]** That's a good question, isn't it?
+- **[11:56.000 --> 11:59.000]** I also think about that.
+- **[11:59.000 --> 12:07.000]** Just think about all the data just nested into one task on the side.
+- **[12:07.000 --> 12:10.000]** So the Apple one.
+- **[12:10.000 --> 12:12.000]** So this is Safari.
+- **[12:12.000 --> 12:15.000]** And this isn't simplified content.
+- **[12:15.000 --> 12:16.000]** It's just called one.
+- **[12:16.000 --> 12:18.000]** It's called Reboot.
+- **[12:18.000 --> 12:20.000]** Let's go into Reboot.
+- **[12:26.000 --> 12:34.000]** So if I go into Reboot, it confesses the content anyway.
+- **[12:35.000 --> 12:38.000]** And that seems to work okay.
+- **[12:38.000 --> 12:41.000]** It just depends on the end of the line.
+- **[12:43.000 --> 12:47.000]** We can put this to be the answer.
+- **[12:47.000 --> 12:54.000]** My feeling is it's a little bit easier if you go with this approach.
+- **[12:54.000 --> 13:00.000]** But I'm pretty sure you can define how wide this is going to be.
+- **[13:01.000 --> 13:05.000]** So it might still make it possible at that time.
+- **[13:05.000 --> 13:08.000]** But is this going to be hard for users?
+- **[13:08.000 --> 13:14.000]** Because they just have to identify the draft in front of them?
+- **[13:14.000 --> 13:15.000]** Yeah.
+- **[13:19.000 --> 13:22.000]** For some people it may be.
+- **[13:22.000 --> 13:23.000]** Okay.
+- **[13:29.000 --> 13:35.000]** Once I do this, does that disappear?
+- **[13:35.000 --> 13:41.000]** So when you press into auto-signify, when you go to the nest page,
+- **[13:41.000 --> 13:45.000]** you don't have to go into the extension again.
+- **[13:45.000 --> 13:46.000]** Okay.
+- **[13:48.000 --> 13:51.000]** Can you define where this appears?
+- **[13:51.000 --> 13:55.000]** Can you preset where the pop-up appears?
+- **[14:01.000 --> 14:08.000]** So you know, when you put that out of these here, can you set it to appear here?
+- **[14:08.000 --> 14:11.000]** Like move to here?
+- **[14:11.000 --> 14:12.000]** Yeah.
+- **[14:13.000 --> 14:15.000]** So you can set it.
+- **[14:15.000 --> 14:19.000]** Even if it was like somewhere, see how that's always going to be down here.
+- **[14:20.000 --> 14:24.000]** Whether you can set it to be in this specific position.
+- **[14:25.000 --> 14:28.000]** It's probably not too bad to tell you the truth.
+- **[14:28.000 --> 14:32.000]** I think we could test it as a pop-up there.
+- **[14:32.000 --> 14:36.000]** So when they click and then click it disappears.
+- **[14:38.000 --> 14:41.000]** A lot depends on the page that they're on.
+- **[14:42.000 --> 14:50.000]** I do have the idea that when we press into the extension,
+- **[14:50.000 --> 14:56.000]** so this will be the same page, but it will be from the side.
+- **[14:56.000 --> 15:01.000]** And then it will have this button, and then when you press the button,
+- **[15:01.000 --> 15:04.000]** it will do the same functionality.
+- **[15:04.000 --> 15:08.000]** It will give you the whole thing to define where it is.
+- **[15:09.000 --> 15:17.000]** If there's a way we can make this very clearly stand out from the page behind it,
+- **[15:17.000 --> 15:20.000]** so visually it's really clear where that is.
+- **[15:20.000 --> 15:26.000]** And that's hard because pages have different colours and formatted different way.
+- **[15:26.000 --> 15:33.000]** So maybe try, if you can put a fairly thick white border around this,
+- **[15:33.000 --> 15:42.000]** and make this, it's hard because we don't know what colour the page is.
+- **[15:44.000 --> 15:50.000]** Maybe start by thick white border and see if that helps make it visual here.
+- **[15:50.000 --> 15:53.000]** And then we can ask people about this.
+- **[15:53.000 --> 15:56.000]** So that's part of what we can ask in the testing.
+- **[15:57.000 --> 16:03.000]** Is that OK? It's hard for me to answer, because it depends upon the people.
+- **[16:03.000 --> 16:06.000]** Because I also think that besides adding border,
+- **[16:06.000 --> 16:11.000]** I also make the piece like dragging from the side, just like this.
+- **[16:11.000 --> 16:15.000]** So instead like the whole web page dragging from the side, just this page.
+- **[16:15.000 --> 16:17.000]** And the rest will...
+- **[16:17.000 --> 16:23.000]** Yeah, if it's just that bit that comes out a little bit, then that might be OK.
+- **[16:24.000 --> 16:29.000]** And what you can do with these buttons is make them square.
+- **[16:29.000 --> 16:33.000]** So the lines go downwards, but that would make it narrower on the side.
+- **[16:33.000 --> 16:37.000]** So a lot of people will use a computer that has a touch screen.
+- **[16:37.000 --> 16:39.000]** Like a floating window?
+- **[16:39.000 --> 16:43.000]** Yeah, or if it's like this, you can make the button square,
+- **[16:43.000 --> 16:49.000]** and then fit more text in, because then the text can drop down a couple of lines.
+- **[16:49.000 --> 16:56.000]** But if they're using a touch screen, if it's a big square button, it's easy for them to touch.
+- **[16:56.000 --> 17:01.000]** Because quite often what happens is they get the speech issue,
+- **[17:01.000 --> 17:06.000]** but because they've had a stroke, they also lose some movement control.
+- **[17:06.000 --> 17:11.000]** And so sometimes it's hard to hit small buttons, but it's easier to hit small buttons.
+- **[17:11.000 --> 17:13.000]** Make the button bigger?
+- **[17:13.000 --> 17:16.000]** Yeah, so it needs to go like this.
+- **[17:19.000 --> 17:44.000]** So if we imagine that this is your window,
+- **[17:44.000 --> 18:04.000]** and then your extension is like just this part of the window.
+- **[18:04.000 --> 18:07.000]** Instead of having a long skinny button.
+- **[18:35.000 --> 18:42.000]** So buttons that are like that big, instead of seeing how it drops down to the next line,
+- **[18:42.000 --> 18:46.000]** it's easier for a person to touch. Does that make sense?
+- **[18:46.000 --> 18:53.000]** Also, so when we make the buttons square and then compare,
+- **[18:53.000 --> 18:58.000]** so the warning inside is going to be small, and then it's harder to see.
+- **[18:59.000 --> 19:02.000]** So I'm thinking about just like this one.
+- **[19:02.000 --> 19:09.000]** Between make this page easier and the word simplified, which one is better for you?
+- **[19:09.000 --> 19:10.000]** Easier.
+- **[19:10.000 --> 19:11.000]** Easier?
+- **[19:11.000 --> 19:17.000]** Easier, yeah. And technically, you can almost do that.
+- **[19:17.000 --> 19:27.000]** Potentially, we could almost make it as simple as this.
+- **[19:27.000 --> 19:28.000]** Make easier?
+- **[19:28.000 --> 19:31.000]** Make easier, show religion.
+- **[19:31.000 --> 19:41.000]** Because it's short, easy, and it might even be, this is what we'll have to ask the spiritualologist.
+- **[19:41.000 --> 19:44.000]** Make easier, show religion.
+- **[19:44.000 --> 19:46.000]** Does that make sense?
+- **[19:46.000 --> 19:47.000]** Yeah.
+- **[19:52.000 --> 19:59.000]** Because then if that's fairly skinny on the side, then you still have a fair bit of real size on the page.
+- **[19:59.000 --> 20:06.000]** And by stacking vertically, it means it doesn't have to go as wide to put the words in.
+- **[20:06.000 --> 20:15.000]** With this sort of stuff, just make sure that you're holding it like that.
+- **[20:17.000 --> 20:18.000]** Okay.
+- **[20:33.000 --> 20:37.000]** So I'll email the people, find out what time.
+- **[20:37.000 --> 20:42.000]** I'll get a couple of times, and I'll send it through to you.
+- **[20:42.000 --> 20:44.000]** Okay, thank you.
+- **[20:44.000 --> 20:45.000]** No worries, thank you.
+- **[20:45.000 --> 20:46.000]** Thanks very much.
+
+---
+
+## Part 2 (00:00.000 - 02:09.760)
+
+- **[00:00.000 --> 00:06.480]** so maybe if we do that as a group yeah so uh what time will we come
+- **[00:06.480 --> 00:10.800]** yeah so what i'll have to do is find a time that's going to suit them
+- **[00:10.800 --> 00:14.560]** and see how many people we can call in for the interview
+- **[00:14.560 --> 00:21.280]** we like discuss our project so it's like formal interview right yeah
+- **[00:21.280 --> 00:25.040]** yeah and we can do it on zoom so you can record the interview
+- **[00:25.120 --> 00:31.920]** yeah but the way i would approach it is um we we would look at two things
+- **[00:31.920 --> 00:35.680]** so we would look at usability yeah so they have to
+- **[00:35.680 --> 00:40.400]** imagine would this be usable for their clients like they work with who are
+- **[00:40.400 --> 00:45.360]** living with aphasia and then we also look at
+- **[00:45.360 --> 00:50.080]** when it simplifies a page uh how effective is that
+- **[00:50.080 --> 00:53.760]** for people living with aphasia so we're looking at two different questions
+- **[00:54.240 --> 00:57.840]** does that make sense yeah yeah it's really healthy
+- **[00:57.840 --> 01:02.560]** so the the way to do that is to
+- **[01:03.120 --> 01:09.760]** you show how it works step by step then we go back to the start
+- **[01:09.760 --> 01:13.440]** and we look at each step again and we get them to think about
+- **[01:13.440 --> 01:18.400]** usability and simplification yeah what does it produce
+- **[01:18.400 --> 01:21.440]** does that sound okay with you yeah yeah okay
+- **[01:22.160 --> 01:26.160]** so i'll contact the people who i know who are speech pathologists
+- **[01:26.160 --> 01:30.880]** yeah and then see what i can what times i can get that they might be available
+- **[01:30.880 --> 01:34.800]** and then let you know what times and then we can pick a time
+- **[01:34.800 --> 01:40.000]** that's going to work yeah is that okay with you yes okay
+- **[01:40.000 --> 01:43.760]** should i give you a email address i'm just going to put down
+- **[01:43.760 --> 01:47.760]** okay
+- **[01:48.400 --> 01:53.040]** we're going to talk to peter now and do like a we're just booking to talk to the
+- **[01:53.040 --> 01:55.120]** one over getting him to do it i act as an expert
+- **[01:58.160 --> 02:03.040]** do it collaboratively if you want me to do it so yeah yeah maybe a short one
+- **[02:03.040 --> 02:06.640]** yeah yeah also maybe um if you could get feedback on the protocol that might be
+- **[02:06.640 --> 02:09.760]** good as well yeah

@@ -1,7 +1,7 @@
 # Expert Feedback Session — Week 9 Summary
 
 **Date:** Tuesday, 22 September 2026 (Week 9 studio)
-**Team present:** Ethan, Charming, Zixuan
+**Team present:** Ethan, CHENGMING, Zixuan
 
 ---
 

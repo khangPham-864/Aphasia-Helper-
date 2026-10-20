@@ -1,4 +1,5 @@
 After creating the prototype I showed it to Peter Worthy during one of our classes these are his main notes:
+
 - Generally try to make it fully sans serif
 - Test with a wide variety of webpages including more complex ones
 - Focus on keeping images that matter

@@ -1,7 +1,7 @@
 # Week 7 UI Mockup Feedback & Action Items
 
 **To:** Team 04 
-**From:** Ethen
+**From:** CHENGMING, Ethen
 **Based on:** Informal UI check-in with Dr. Peter Worthy (Week 7)
 
 

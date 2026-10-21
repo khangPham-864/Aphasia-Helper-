@@ -1,9 +1,6 @@
 # Aphasia Helper - User Stories
 
 ## [User Story 1]: Core Page Simplification
-**Type:** User Story
-
-**User Story**
 As a person with aphasia, I want to click a single "Make easy" button, so that the complex text on the webpage is rewritten into simple, clear words that I can understand without losing the core meaning.
 
 **Acceptance Criteria**
@@ -16,9 +13,6 @@ As a person with aphasia, I want to click a single "Make easy" button, so that t
 ---
 
 ## [User Story 2]: Adjustable Simplification Levels
-**Type:** User Story
-
-**User Story**
 As a user with aphasia (or their caregiver), I want to adjust the simplification difficulty using a visual slider, so that the resulting text perfectly matches my current reading ability and cognitive capacity.
 
 **Acceptance Criteria**
@@ -30,9 +24,6 @@ As a user with aphasia (or their caregiver), I want to adjust the simplification
 ---
 
 ## [User Story 3]: Persistent Side Panel UI
-**Type:** User Story
-
-**User Story**
 As a user with cognitive load difficulties, I want the extension to open in a persistent side panel rather than a standard popup, so that the interface doesn't accidentally close and interrupt my workflow when I misclick on the main webpage.
 
 **Acceptance Criteria**
@@ -43,9 +34,6 @@ As a user with cognitive load difficulties, I want the extension to open in a pe
 ---
 
 ## [User Story 4]: AI Model Switching
-**Type:** User Story
-
-**User Story**
 As a speech pathologist or caregiver, I want to switch between different AI models (like Gemini or ChatGPT) in a protected settings menu, so that I can configure the most effective simplification style for my patient's specific aphasia subtype.
 
 **Acceptance Criteria**

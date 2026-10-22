@@ -8,17 +8,17 @@ Each of the three suites has a note with the purpose, the file for each case, th
 
 | Folder | Note | What it checks | Run on 22 October 2026 |
 | --- | --- | --- | --- |
-| [`backend/`](backend/) | [`backend_testing.md`](backend/backend_testing.md) | Request checks, the service, error mapping, the provider factory, prompt wiring, and `POST /simplify` | 35 passed. 156 statements, 2 missed, 99% |
-| [`frontend/`](frontend/) | [`frontend_testing.md`](frontend/frontend_testing.md) | Panel sentences, the slider, the block list, the cache, and the body `background.js` sends | 17 passed |
-| [`integration/`](integration/) | [`integration_testing.md`](integration/integration_testing.md) | The fields the extension sends and the API accepts, a large body, and the port, body limit, and timeout in nginx, Compose, and the Dockerfile | 8 passed. INT-06 and INT-07 were not run |
+| [`backend/`](backend/) | [`backendTesting.md`](backend/backendTesting.md) | Request checks, the service, error mapping, the provider factory, prompt wiring, and `POST /simplify` | 35 passed. 156 statements, 2 missed, 99% |
+| [`frontend/`](frontend/) | [`frontendTesting.md`](frontend/frontendTesting.md) | Panel sentences, the slider, the block list, the cache, and the body `background.js` sends | 17 passed |
+| [`integration/`](integration/) | [`integrationTesting.md`](integration/integrationTesting.md) | The fields the extension sends and the API accepts, a large body, and the port, body limit, and timeout in nginx, Compose, and the Dockerfile | 8 passed. INT-06 and INT-07 were not run |
 
 The product code is left as it is. `src/backend`, `src/frontend/ChromeExtension`, Nginx, Docker, and `.env` are not edited in order to run these tests.
 
-**Backend.** Cases are split by the code they touch: `test_api.py`, `test_contracts.py`, `test_providers.py`, `test_service.py`, `test_errors.py`, and `test_prompts.py`. A bad request does not reach a provider. A provider failure becomes one HTTP status, and the `detail` does not contain the key or the exception text. The mock returns the input HTML. Gemini and OpenAI are fakes, so the prompt can be checked without a live call. `tests/backend/conftest.py` adds `src/backend` to the import path and clears the provider cache before each test. The text coverage report is `backend/coverage-report.txt`. The HTML report is `backend/coverage-html/index.html`. The two missed lines are the import-failure branch in `api/errors.py`.
+**Backend.** Cases are split by the code they touch: `testApi.py`, `testContracts.py`, `testProviders.py`, `testService.py`, `testErrors.py`, and `testPrompts.py`. A bad request does not reach a provider. A provider failure becomes one HTTP status, and the `detail` does not contain the key or the exception text. The mock returns the input HTML. Gemini and OpenAI are fakes, so the prompt can be checked without a live call. `tests/backend/conftest.py` adds `src/backend` to the import path and clears the provider cache before each test. The text coverage report is `backend/coverage-report.txt`. The HTML report is `backend/coverage-html/index.html`. The two missed lines are the import-failure branch in `api/errors.py`.
 
 **Frontend.** FE-01 through FE-09 are a copy of the panel sentences, the level clamp, the block list, the cache key, and the page-size check, in `fe.test.js`. FE-10 through FE-17 load the real `background.js` from `background.test.mjs`, with fake Chrome, IndexedDB, and `fetch`. The extension source is not changed. The log is `frontend/test-run.txt`.
 
-**Integration.** INT-01 through INT-05 use `TestClient` in `in_test.py`. INT-08 and INT-09 are in `test_extension_backend.py`. INT-10 reads `background.js`, `manifest.json`, `docker-compose.yaml`, `deployment/nginx.conf`, the Dockerfile, and `.gitignore` from `test_deployment_config.py`. INT-06 is a selection rule and has no run until `simplified`, `provider`, or `BLOCKED_SITES` changes. INT-07 is the browser hop on Australia Post and was not run. The log is `integration/test-run.txt`.
+**Integration.** INT-01 through INT-05 use `TestClient` in `testSimplifyResponse.py`. INT-08 and INT-09 are in `testExtensionBackend.py`. INT-10 reads `background.js`, `manifest.json`, `docker-compose.yaml`, `deployment/nginx.conf`, the Dockerfile, and `.gitignore` from `testDeploymentConfig.py`. INT-06 is a selection rule and has no run until `simplified`, `provider`, or `BLOCKED_SITES` changes. INT-07 is the browser hop on Australia Post and was not run. The log is `integration/test-run.txt`.
 
 ## How to run
 

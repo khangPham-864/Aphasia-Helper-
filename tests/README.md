@@ -1,89 +1,42 @@
 # Tests
 
-This folder holds every test of the Aphasia Helper: automated tests of the code, and measurement of what the AI model writes.
+This folder holds the tests for Aphasia Helper. The code around the model is checked with automated tests that never call Gemini or OpenAI. What the real model writes is measured separately in `output-quality/`.
 
-User and expert evaluation are kept elsewhere: student sessions are in `evidence/user-testing/`, and expert reviews are in `design/expert-evaluation/`.
+## Code tests
 
----
+Each of the three suites has a note with the purpose, the file for each case, the result table, and a conclusion from the 22 October 2026 run.
 
-## Testing strategy
+| Folder | Note | What it checks | Run on 22 October 2026 |
+| --- | --- | --- | --- |
+| [`backend/`](backend/) | [`backend_testing.md`](backend/backend_testing.md) | Request checks, the service, error mapping, the provider factory, prompt wiring, and `POST /simplify` | 35 passed. 156 statements, 2 missed, 99% |
+| [`frontend/`](frontend/) | [`frontend_testing.md`](frontend/frontend_testing.md) | Panel sentences, the slider, the block list, the cache, and the body `background.js` sends | 17 passed |
+| [`integration/`](integration/) | [`integration_testing.md`](integration/integration_testing.md) | The fields the extension sends and the API accepts, a large body, and the port, body limit, and timeout in nginx, Compose, and the Dockerfile | 8 passed. INT-06 and INT-07 were not run |
 
-The system has two very different parts, so they are tested in different ways.
+The product code is left as it is. `src/backend`, `src/frontend/ChromeExtension`, Nginx, Docker, and `.env` are not edited in order to run these tests.
 
-**Our code is deterministic.** The same input always gives the same result, so it is checked with normal automated tests. These use a fake model, so they need no API key, spend no tokens and give the same result every time.
+**Backend.** Cases are split by the code they touch: `test_api.py`, `test_contracts.py`, `test_providers.py`, `test_service.py`, `test_errors.py`, and `test_prompts.py`. A bad request does not reach a provider. A provider failure becomes one HTTP status, and the `detail` does not contain the key or the exception text. The mock returns the input HTML. Gemini and OpenAI are fakes, so the prompt can be checked without a live call. `tests/backend/conftest.py` adds `src/backend` to the import path and clears the provider cache before each test. The text coverage report is `backend/coverage-report.txt`. The HTML report is `backend/coverage-html/index.html`. The two missed lines are the import-failure branch in `api/errors.py`.
 
-**The model's output is not.** The same page gives a slightly different result every run, so there is no single correct answer to compare against. Instead, every output is measured: reading grade, page content, key facts and accessibility.
+**Frontend.** FE-01 through FE-09 are a copy of the panel sentences, the level clamp, the block list, the cache key, and the page-size check, in `fe.test.js`. FE-10 through FE-17 load the real `background.js` from `background.test.mjs`, with fake Chrome, IndexedDB, and `fetch`. The extension source is not changed. The log is `frontend/test-run.txt`.
 
-| Folder | What it tests | How | Result |
-|---|---|---|---|
-| [`backend/`](backend/) | FastAPI backend: input checks, error handling, provider choice, prompt wiring | Automated (pytest) | 72 tests pass, 98% line coverage |
-| [`frontend/`](frontend/) | Extension service worker: request, block list, size limit, cache | Automated (Node test runner) | 39 tests pass, 96% line coverage of `background.js` |
-| | Side panel and page script: buttons, Auto, levels, messages | Manual test cases in Chrome | `frontend/manual-test-cases.md` |
-| [`integration/`](integration/) | Extension, gateway and backend working together | Automated (pytest, real server with a fake model) | 22 tests pass; 1 optional Docker test |
-| [`output-quality/`](output-quality/) | What the model writes: reading grade, content kept, key facts | Measurement over 4 real pages and 3 prompt versions | 4 of 31 outputs met the reading target; levels in order in 8 of 9 cases |
-| [`output-quality/accessibility/`](output-quality/accessibility/) | Whether the output creates new accessibility barriers | Automated WCAG check (axe) over 37 pages | No critical problems in the output; one serious problem with the current prompt, with a fix agreed with the expert |
-
-Manual technical testing of special cases is in [`technical-testing/`](technical-testing/):
-- `technical-testing/ad-page-Testing/`: ad-heavy pages (Khang)
-- `technical-testing/stress-testing/`: very long pages, very short pages, non-English pages and Google Docs (Michael)
-
----
+**Integration.** INT-01 through INT-05 use `TestClient` in `in_test.py`. INT-08 and INT-09 are in `test_extension_backend.py`. INT-10 reads `background.js`, `manifest.json`, `docker-compose.yaml`, `deployment/nginx.conf`, the Dockerfile, and `.gitignore` from `test_deployment_config.py`. INT-06 is a selection rule and has no run until `simplified`, `provider`, or `BLOCKED_SITES` changes. INT-07 is the browser hop on Australia Post and was not run. The log is `integration/test-run.txt`.
 
 ## How to run
 
-Each folder has its own README with full details. From the repo root:
+From the repository root. Run backend and integration as two commands. Each folder has its own `pytest.ini`.
 
-```bash
-# Backend
+```text
 pip install -r src/backend/requirements.txt -r tests/backend/requirements-dev.txt
-pytest tests/backend
-
-# Integration
-pip install -r tests/integration/requirements.txt
-pytest tests/integration
-
-# Frontend (Node.js 20 or later)
-cd tests/frontend && npm install && npm test && cd ../..
-
-# Output quality (measuring needs no API; generating new outputs needs GEMINI_API_KEY)
-cd tests/output-quality
-pip install -r requirements.txt && playwright install chromium
-python3 measure_metrics.py
-python3 accessibility_audit.py run
+python -m pytest tests/backend --cov=api --cov=services --cov=contracts --cov=llm --cov=prompts --cov-config=tests/backend/.coveragerc --cov-report=term-missing --cov-report=html:tests/backend/coverage-html
+python -m pytest tests/integration
+node --test tests/frontend/fe.test.js tests/frontend/background.test.mjs
 ```
 
-Run `backend` and `integration` as two separate commands, because each has its own setup.
+`tests/frontend/package.json` runs the same two frontend files with `npm test`. That script needs `node` on the path. The frontend tests install no packages.
 
-None of the automated tests calls a real model. API keys are cleared before the tests start, so a local `.env` with real keys is never used.
+## Output of the real model
 
----
+[`output-quality/`](output-quality/) measures pages the real model writes: reading grade, content kept, key facts, and an axe accessibility check. Those runs are separate from the three suites above, and they can call the API. The method and the reports are in `output-quality/README.md`.
 
-## What the tests found
+Manual checks of special pages are in [`technical-testing/`](technical-testing/): ad-heavy pages, and very long pages, very short pages, non-English pages, and Google Docs.
 
-**Code.** All automated tests pass. Writing them also showed three small issues, recorded in `backend/README.md`:
-- A missing API key returns a general "unexpected error".
-- The `LLM_PROVIDER` setting is mostly unused.
-- Any client can choose which model is used.
-
-**Model output.**
-- The three levels come out in the right order.
-- The Simple level never reached its grade 2–3 target. This is probably because names and dates must be kept exactly.
-- Every prompt version removed all images and most links.
-- The accessibility check found that the output looks better than the original mainly because images and links were deleted, not fixed.
-
-Full results are in `output-quality/ethan-test-result/prompt-version-comparison.md` and `output-quality/accessibility/audit-results.md`.
-
----
-
-## Limitations
-
-- **No testing with people with aphasia.** These tests show that the code works and how the output changes. They cannot show that people with aphasia understand the result.
-- **Model output was mostly measured once per page and level,** because the free API quota ran out. The layout can change a lot between runs.
-- **The side panel and page script are tested by hand,** because they run on live web pages inside Chrome.
-- **Automated accessibility checks cover only part of WCAG.** A full check needs a manual review.
-
----
-
-## Earlier work
-
-[`archive/`](archive/) holds early prompt experiments from before the test protocol was agreed (`CHENGMING_Testing/` and `LOS Testing using Gemini/`). They are kept for the record and have been replaced by `output-quality/`.
+[`archive/`](archive/) holds earlier prompt experiments. `output-quality/` replaces them.

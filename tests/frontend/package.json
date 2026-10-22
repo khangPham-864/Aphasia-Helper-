@@ -1,0 +1,7 @@
+{
+  "name": "aphasia-helper-frontend-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test fe.test.js background.test.mjs"
+  }
+}

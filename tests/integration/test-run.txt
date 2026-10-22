@@ -1,0 +1,12 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\KHANG\UQ\SEM 2- 2026\Studio\sourcecode\tests\integration
+configfile: pytest.ini
+plugins: anyio-4.13.0, cov-7.1.0
+collected 8 items
+
+tests\integration\test_deployment_config.py .                            [ 12%]
+tests\integration\test_extension_backend.py ..                           [ 37%]
+tests\integration\test_simplify_response.py .....                        [100%]
+
+============================== 8 passed in 5.50s ==============================

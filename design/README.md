@@ -2,49 +2,47 @@
 
 This folder shows how we understood our users, which designs we tried, and how expert and user feedback changed the prototype.
 
-We could not work directly with people with aphasia during the course. Most design decisions were therefore based on research, expert reviews with Dr Peter Worthy, and usability sessions with university students.
+We could not work directly with people with aphasia during the course, so expert reviews and student usability sessions were our main sources of feedback.
 
 ---
 
-## What is in here
+## Expert and student evaluation
 
-| Folder or file | What it holds |
-|---|---|
-| [`research.md`](research.md) | Background research: sources, first prompt ideas, competitors and early testing ideas |
-| [`SystemDiagram.png`](SystemDiagram.png) | Overview of how the extension, backend and language model connect |
-| [`UI-Mockup/`](UI-Mockup/) | First popup mockups (Khang and Michael) and Dr Worthy's Week 7 feedback on them |
-| [`potential-changes/`](potential-changes/) | Feature proposals (automatic simplification, levels of simplification, page caching, side panel and border designs), each with its ethics and privacy considerations |
-| [`expert-evaluation/`](expert-evaluation/) | Every expert session, from the first requirements interview to the Week 11 review. Start with its [`README.md`](expert-evaluation/README.md) |
-| [`student-evaluation/`](student-evaluation/) | Analysis of the student usability sessions and the recommendations that came out of them. The raw session notes are in [`evidence/user-testing/student-evaluation/`](../evidence/user-testing/student-evaluation/) |
+Owner: Ethan (Yiwen Pan)
 
-Testing of the prototype is in [`tests/`](../tests/).
+### Expert evaluation
 
----
+Folder: [`expert-evaluation/`](expert-evaluation/). Start with its [`README.md`](expert-evaluation/README.md), which has the full timeline and file list.
 
-## How the design changed
+| Week | Expert | What we showed | What it changed |
+|---|---|---|---|
+| 7 | Dr Peter Worthy | Two popup mockups | Side panel with a clear border instead of a popup. Large square buttons. Plain labels ("Make easy", "Show original"). Auto toggle kept visible on the main panel |
+| 9 | Second expert reviewer | Simplified pages and the side panel | One-column layout instead of cards side by side. More space. The same style across levels. Tooltips on every control |
+| 11 | Dr Peter Worthy | Test results, accessibility audit and student findings | Confirmed the core approach: it reduces both visual complexity and language level. Recorded as future work: three buttons instead of the slider, "Save" instead of "Save pages", one main image per page, and an icon in front of every link |
 
-| Stage | Input | What changed |
-|---|---|---|
-| Requirements | First interview with Dr Worthy | Short sentences and common words (about Year 5 reading level), information in separate blocks, consistent icons, links not marked by underline alone, and no important information lost |
-| First mockups | Khang's and Michael's popup designs | One main action per screen, sans-serif text, a slider for the level of simplification |
-| Week 7 | Dr Worthy reviewed the mockups | Popup replaced by a side panel with a clear border, large square buttons, plain labels ("Make easy", "Show original"), Auto toggle kept visible on the main panel |
-| Week 9 | Second expert reviewed simplified pages | One-column layout instead of cards side by side, more space, the same style across levels |
-| Weeks 10–11 | Student usability sessions | Tooltips on every control. The slider and "Save pages" were confusing |
-| Week 11 | Dr Worthy reviewed test results and student findings | The core approach was confirmed. Recorded as future work: three buttons instead of the slider, "Save" instead of "Save pages", one main image per page, and an icon in front of every link |
+The Week 7 feedback is in [`UI-Mockup/ui-mockup-feedback-peter-worthy-v2.md`](UI-Mockup/ui-mockup-feedback-peter-worthy-v2.md) and [`UI-Mockup/ui-mockup-feedback-week7.md`](UI-Mockup/ui-mockup-feedback-week7.md), next to the mockups it reviewed.
 
-When students and the expert disagreed, we followed the expert, because the students did not have aphasia. For example, students asked for shorter pages, but Dr Worthy advised that understanding matters more than scrolling, so we kept the page length.
+### Student evaluation
 
----
+Folder: [`student-evaluation/`](student-evaluation/). Analysis: [`student-evaluation-analysis-Ethan.md`](student-evaluation/student-evaluation-analysis-Ethan.md)
 
-## Key requirements from the first expert interview
+Five team members each ran sessions with university students. The analysis covers the 15 first-round sessions. The raw session notes are in [`evidence/user-testing/student-evaluation/`](../evidence/user-testing/student-evaluation/).
 
-- Use **shorter sentences** and **common words**, at about a **Year 5 reading level**.
-- Put related information into clearly separated **cards or blocks**.
-- Keep layouts, reading order and image–text pairs consistent.
-- Put contact details, opening hours, help information and important links where they are easy to find.
-- Pair words with **meaningful, consistent icons**.
-- Do not rely only on underlining to show links.
-- Keep all important information when simplifying a page.
-- Existing browser tools change how a page looks, but do not help with **understanding the language**.
+Main findings:
+- **The slider was the most confusing control.** 11 of 15 participants had some difficulty with it.
+- **Auto and "Save pages" were unclear.** 6 participants could not say what Auto does, and 5 guessed "Save pages" was a different feature.
+- **People could not tell when information had been lost.** Almost everyone said nothing was missing, but some could not answer questions about the page.
+- **Level 2 was the most popular,** chosen by 7 of the 11 who stated a preference. Which level people wanted depended on how much they already knew.
+- **The simplified pages were too long,** with too many boxes.
 
-Full transcript and findings: [`expert-evaluation/interviewTranscript.md`](expert-evaluation/interviewTranscript.md) and [`expert-evaluation/interviewFinding.md`](expert-evaluation/interviewFinding.md).
+The report ends with 9 recommendations in priority order.
+
+### How expert and student feedback were combined
+
+When students and the expert disagreed, we followed the expert, because the students did not have aphasia. For example, students asked for shorter pages, but Dr Worthy advised that understanding matters more than scrolling, so we kept the page length. Where they agreed, such as on the slider and the "Save pages" label, we gave the change a higher priority.
+
+### Limitations
+
+- **No people with aphasia took part.** Experts can tell us what is likely to work, and students can test the controls, but neither can show that people with aphasia understand the simplified pages.
+- **Mostly one expert.** The planned walkthrough with several experts did not happen.
+- **Comprehension questions were asked in only 6 of 15 student sessions,** so the information-loss finding is suggestive rather than conclusive.

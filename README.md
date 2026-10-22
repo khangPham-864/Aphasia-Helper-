@@ -60,6 +60,27 @@ Make easy, Refresh, or Auto
 
 Extension messages, cache, and the block list are in [src/frontend/README.md](./src/frontend/README.md). Providers, ports, and error codes are in [src/backend/README.md](./src/backend/README.md).
 
+## Architecture
+
+The C4 container diagram shows the parts that run separately and how they connect. The extension runs in Chrome or Edge, the nginx gateway and FastAPI backend run in Docker, and Gemini or OpenAI does the rewrite.
+
+![C4 container diagram of Aphasia Helper](./design/C4SystemDiagram.png)
+
+The same flow at the level of the code files:
+
+![System diagram of Aphasia Helper showing the side panel, content script, background script, cache, nginx, FastAPI and the LLM API](./design/SystemDiagram_v2.png)
+
+| Diagram box | Code |
+| --- | --- |
+| Side panel | `src/frontend/ChromeExtension/hello.html`, `popup.js` |
+| Content script | `src/frontend/ChromeExtension/content.js` |
+| Background worker and local page cache | `src/frontend/ChromeExtension/background.js` |
+| Gateway (nginx) | `deployment/nginx.conf`, `docker-compose.yaml` |
+| Backend (FastAPI) | `src/backend/` |
+| Gemini / OpenAI | `src/backend/llm/gemini.py`, `src/backend/llm/openai.py` |
+
+The first sketch of the design, from the September prototype, is in [`design/sketchedSystemDiagram.png`](./design/sketchedSystemDiagram.png). The reasons behind the architecture are in the [decision log](./docs/decisions/decision-log.md).
+
 ## README Index
 
 ### Project overview
@@ -70,8 +91,9 @@ Extension messages, cache, and the block list are in [src/frontend/README.md](./
 ### Project documentation
 
 * [Documentation overview](./docs/README.md)
-* [Architecture decisions](./docs/decisions/README.md)
-* [Project risks](./docs/risks/README.md)
+* [Architecture decisions](./docs/decisions/README.md) and [decision log](./docs/decisions/decision-log.md)
+* [Project risks](./docs/risks/README.md) and [risk register](./docs/risks/risk-register.md)
+* [AI use declaration](./AI-USE-DECLARATION.md)
 * [External resources](./docs/external-resources/README.md)
 
 ### Implementation

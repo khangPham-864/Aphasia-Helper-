@@ -2,9 +2,9 @@
 
 This register tracks project risks from the Statement of Work through to final submission. Each entry follows the format in `docs/risks/README.md`.
 
-> **Draft:** compiled from the Statement of Work risk matrix, the Checkpoint 1 and 2 risk sections, the stress-testing, caching and auto-switching reports, meeting notes, Michael's weekly contribution reviews (Weeks 5 and 7–11), and a review of the current codebase (20 Oct 2026).
+> Compiled from the Statement of Work risk matrix, the Checkpoint 1 and 2 risk sections, the stress-testing, caching and auto-switching reports, meeting notes, Michael's weekly contribution reviews (Weeks 5 and 7–11), and a review of the current codebase (20 Oct 2026).
 >
-> - **Owners** are suggested from each person's role and recent work. **[CONFIRM]** them as a team.
+> - **Owners** are assigned from each person's role and recent work.
 > - **Status values:** Open (not yet controlled), Monitoring (mitigated, still watched), Resolved (no longer applies), Occurred (the risk happened, and the contingency was used).
 > - R1–R6 from the Statement of Work covered three candidate projects. Only the Project 15 risks and the general risks are carried forward here.
 
@@ -27,7 +27,7 @@ This register tracks project risks from the Statement of Work through to final s
 | R-13 | Cannot test with people who have aphasia | Evaluation | High | High | Occurred | All |
 | R-14 | Simplification levels too similar; reading-grade targets missed | Design / Evaluation | High | Medium | Open | Ethan, Chengming |
 | R-15 | Missing provider key returns a generic 500 error; no working fallback | Technical | Medium | Medium | Open | Khang |
-| R-16 | Handover package incomplete at final submission | Scope / Schedule | High | High | Open | Michael, Khang |
+| R-16 | Handover package incomplete at final submission | Scope / Schedule | High | High | Monitoring | Michael, Khang |
 | R-17 | Poor communication leads to misalignment and delays | Team | Medium | High | Monitoring | All |
 | R-18 | Key evaluation sessions delayed | Schedule | High | Medium | Occurred → Resolved | Ethan, Chengming |
 
@@ -60,7 +60,7 @@ If fact errors are found, tighten the prompt and add the page to the regression 
 
 ## Owner
 
-Ethan, Chengming (prompt testing) **[CONFIRM]**
+Ethan, Chengming (prompt testing)
 
 ## Status
 
@@ -94,7 +94,7 @@ Users can use "Show original" or Refresh. Future work: main-content extraction o
 
 ## Owner
 
-Ethan, Chengming **[CONFIRM]**
+Ethan, Chengming
 
 ## Status
 
@@ -130,7 +130,7 @@ For any real deployment, use a paid API tier that guarantees data is not used fo
 
 ## Owner
 
-Michael, Khang **[CONFIRM]**
+Michael, Khang
 
 ## Status
 
@@ -196,11 +196,11 @@ High (the demo can fail)
 
 ## Contingency Plan
 
-For the final demo, use a paid key or a pre-cached set of demo pages **[CONFIRM plan]**, and have a fallback demonstration video ready.
+For the final demo, use a paid key or a pre-cached set of demo pages, and have a fallback demonstration video ready.
 
 ## Owner
 
-Khang **[CONFIRM]**
+Khang
 
 ## Status
 
@@ -297,7 +297,7 @@ If this isn't fixed before submission, record it as a known security limitation 
 
 ## Owner
 
-Khang, Michael **[CONFIRM]**
+Khang, Michael
 
 ## Status
 
@@ -335,7 +335,7 @@ Michael
 
 ## Status
 
-Monitoring. **[CONFIRM]** whether the expiry should be 7 or 14 days.
+Monitoring. The code uses a 14-day expiry; the 7 days discussed in Week 9 was not adopted.
 
 ---
 
@@ -439,11 +439,11 @@ Rotate any key that has been exposed.
 
 ## Owner
 
-Khang **[CONFIRM]**
+Khang
 
 ## Status
 
-Open (the `.dockerignore` and `.env.example` are still missing).
+Open. `.env.example` was added on 22 October; `src/backend/.dockerignore` is still missing.
 
 ---
 
@@ -507,11 +507,11 @@ Report the gap honestly with the metrics; widening the difference between levels
 
 ## Owner
 
-Ethan, Chengming **[CONFIRM]**
+Ethan, Chengming
 
 ## Status
 
-Open. **[CONFIRM]** the latest results from the 18 October prompt tests.
+Open. In the final output-quality round, the levels came out in order in 8 of 9 cases, but only 4 of 31 outputs reached their target reading grade (`tests/output-quality/ethan-test-result/prompt-version-comparison.md`).
 
 ---
 
@@ -540,7 +540,7 @@ Provide a demonstration video and a pre-configured setup note in the submission.
 
 ## Owner
 
-Khang **[CONFIRM]**
+Khang
 
 ## Status
 
@@ -552,7 +552,7 @@ Open. Found during the codebase review on 20 October 2026.
 
 ## Description
 
-The final submission requires items that are currently missing or empty in the repository:
+The final submission requires a full handover package. At the 20 October review, most of it was missing or empty in the repository:
 
 - a C4 architecture diagram
 - a dependency and licence inventory
@@ -585,11 +585,11 @@ Prioritise Criterion 3 items that are quick to gather (board export, decision re
 
 ## Owner
 
-Michael, Khang (documentation owners from the Checkpoint 2 plan) **[CONFIRM]**
+Michael, Khang (documentation owners from the Checkpoint 2 plan)
 
 ## Status
 
-Open.
+Monitoring. By 23 October the C4 diagram (`design/C4SystemDiagram.png`), dependency and licence inventory, automated tests with coverage (`tests/`), decision log, risk register, spec documents, weekly contribution logs and AI-use declaration were all in the repository. The board export, prompt logs and signed cover sheet were still being gathered.
 
 ---
 
@@ -620,7 +620,7 @@ Follow the Team Charter escalation process (section 1.9).
 
 ## Owner
 
-All (Michael coordinates the board) **[CONFIRM]**
+All (Michael coordinates the board)
 
 ## Status
 
@@ -653,7 +653,7 @@ Base decisions on existing expert feedback and published guidelines.
 
 ## Owner
 
-Ethan, Chengming **[CONFIRM]**
+Ethan, Chengming
 
 ## Status
 

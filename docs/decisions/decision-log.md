@@ -6,10 +6,10 @@ This log records the major design, technical, scope and evaluation decisions mad
 
 | ID | Decision | Date | Status |
 |---|---|---|---|
-| D-01 | Build a Manifest V3 browser extension, not a proxy or URL fetcher | Aug 2026 (Weeks 4–5) | Accepted |
+| D-01 | Build a Manifest V3 browser extension, not a proxy or URL fetcher | Aug 2026 (Week 5) | Accepted |
 | D-02 | Send the whole page body HTML to the LLM instead of a client-side DOM extractor | 28 Aug 2026 | Accepted |
 | D-03 | Stateless backend with no database and no user profiles | Aug 2026 (Checkpoint 1) | Accepted |
-| D-04 | nginx gateway as the only public entry point; API keys stay server-side | Aug–Sep 2026 | Accepted |
+| D-04 | nginx gateway as the only public entry point; API keys stay server-side | 21 Aug 2026 | Accepted |
 | D-05 | Use a cloud LLM; reject on-device LLM processing | Sep–Oct 2026 | Accepted |
 | D-06 | Interchangeable LLM provider (Gemini / OpenAI), chosen by the user in Settings | Sep–Oct 2026 | Accepted |
 | D-07 | Three simplification levels with shared "protected facts" rules | 18 Sep 2026 | Accepted |
@@ -32,7 +32,7 @@ This log records the major design, technical, scope and evaluation decisions mad
 
 ## Date
 
-August 2026 (Weeks 4–5, after project allocation) **[CONFIRM exact date]**
+August 2026 (Week 5, after project allocation; first extension commit `d0dda98` on 25 August)
 
 ## Context
 
@@ -79,7 +79,6 @@ The Statement of Work proposed a DOM extractor that split the page into blocks w
 - It removes a whole layer (extraction and reconstruction) and its failure points.
 - The functional test in Checkpoint 1 showed the simplified pipeline worked end to end and was stable.
 - It let the team spend its remaining time on output quality (prompts, levels, evaluation) rather than on parsing infrastructure.
-- **[CONFIRM]** Any further reasons. The Final Report draft still has a "TEAM TO CONFIRM REASON" placeholder for this.
 
 ## Alternatives Considered
 
@@ -132,7 +131,7 @@ Server-side preference storage and adaptive per-user profiles were rejected, bec
 
 ## Date
 
-August–September 2026 **[CONFIRM]**
+21 August 2026 (gateway and containerised backend first added in commits `f3c7413` and `97d1ad5`)
 
 ## Context
 
@@ -224,7 +223,7 @@ The Multiple AI Model Report compared providers. The free Gemini tier returned 5
 ## Consequences
 
 - The backend needs a key for every provider users can select.
-- The mock provider is only reachable by sending `"provider": "mock"` directly. It is not an automatic fallback. **[CONFIRM: Checkpoint 2 describes it as a fallback for missing keys, but the current code returns an error instead. Either update the code or correct the claim.]**
+- The mock provider is only reachable by sending `"provider": "mock"` directly. Checkpoint 2 described it as a fallback for missing keys, but that was not implemented: a missing key returns an error instead (see risk R-15).
 
 ---
 
@@ -267,7 +266,7 @@ Users differ in how much simplification they need. Checkpoint 1 research (the ex
 ## Consequences
 
 - **Meaning is prioritised over readability:** pages full of protected names and dates cannot reach the lowest reading-grade targets.
-- LOS testing found the Standard and Complex levels too similar. Widening the gap is listed as future work. **[CONFIRM whether later prompt versions fixed this.]**
+- LOS testing found the Standard and Complex levels too similar. In the final output-quality round, the three levels came out in the right order in 8 of 9 cases, but only 4 of 31 outputs reached their target reading grade (`tests/output-quality/ethan-test-result/prompt-version-comparison.md`). Widening the gap between levels remains future work.
 - Guardrails are prompt-based only. There is no automated compliance check on the output (see the risk register).
 
 ---
@@ -299,7 +298,7 @@ These changes come directly from expert evaluation (`design/ui-mockup-feedback-p
 ## Alternatives Considered
 
 - **Floating popup:** rejected after expert advice.
-- **Buttons instead of a slider** (some students preferred clicking explicit options): **[CONFIRM whether this was adopted or deferred.]**
+- **Buttons instead of a slider** (some students preferred clicking explicit options): not adopted. The slider was kept, labelled only at its ends, with hover tooltips ("Most simplified" / "Least simplified") added in commit `d1fd743`.
 
 ## Consequences
 
@@ -311,7 +310,7 @@ The panel stays open across tab switches. The file names still say `popup.*` for
 
 ## Date
 
-September 2026 (caching report in PR #74, Week 8; implementation and Refresh button in Week 9, PR #94 / #98 **[CONFIRM which PR is the final one]**)
+September 2026 (caching report in PR #74, Week 8; implementation and Refresh button in Week 9, PR #94 and PR #98, both merged 18 September)
 
 ## Context
 
@@ -340,7 +339,7 @@ An LLM response takes about a minute, and repeated visits cost tokens. The cachi
 ## Consequences
 
 - Cached copies can be out of date. Mitigated by the 14-day expiry and the Refresh button.
-- **[CONFIRM]** The Week 9 meeting agreed on a 7-day cache lifetime, but the code uses 14 days. Record which value is final and why.
+- The Week 9 meeting discussed a 7-day cache lifetime. The final code uses 14 days.
 
 ---
 
@@ -494,7 +493,7 @@ None recorded.
 
 ## Consequences
 
-**[CONFIRM]** Whether the changed prompts were re-tested on the same pages. If so, link the results.
+Later prompt versions were measured in the output-quality round (`tests/output-quality/`). That round used four English-language pages, so the original-language rule was not re-tested on a non-English page.
 
 ---
 
@@ -519,7 +518,7 @@ The flow can be shown and evaluated for accessibility without adding a payment s
 ## Alternatives Considered
 
 - **Full Stripe integration with a database:** rejected because of the time it would take and its conflict with D-03.
-- **Users supplying their own API key:** proposed in Checkpoint 1 but not implemented. **[CONFIRM]**
+- **Users supplying their own API key:** proposed in Checkpoint 1 but not implemented.
 
 ## Consequences
 
@@ -588,7 +587,7 @@ None recorded.
 
 Main-content extraction, an automated output compliance check, dynamic-page detection and mobile support are recorded as future work.
 
-**[CONFIRM]** The token top-up mock (D-15) was added after the freeze. Record the reason, for example that it was a UI-only addition agreed at the 11 October meeting.
+The token top-up mock (D-15) was added after the freeze as a UI-only addition, agreed at the 11 October meeting. It has no backend logic.
 
 ---
 
@@ -656,4 +655,4 @@ Students can't speak to the experience of aphasia, but they can test whether peo
 ## Consequences
 
 - The evidence base is weaker for the brief's first success criterion: that the transformations actually ease language processing for people with aphasia. This must be stated as a limitation.
-- Testing with users who have aphasia is listed as the main future work. At the 11 October meeting the team agreed to ask the tutor how to proceed if no patients can be sourced. **[CONFIRM the outcome.]**
+- Testing with users who have aphasia is listed as the main future work. At the 11 October meeting the team agreed to ask the tutor how to proceed if no patients could be sourced. No testing with people who have aphasia took place before submission.

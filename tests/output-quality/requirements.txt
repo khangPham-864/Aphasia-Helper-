@@ -1,0 +1,18 @@
+# Output quality testing — Python 3.10 or later
+#   pip install -r requirements.txt
+#   playwright install chromium
+
+# Generating outputs (ethan-test-result/complete_tests.py) — uses the Gemini API
+google-genai>=1.0.0
+requests>=2.31
+beautifulsoup4>=4.12
+python-dotenv>=1.0.1
+
+# Measuring outputs (measure_metrics.py) — no API needed
+# Pinned: newer textstat versions need an extra nltk download and can give
+# slightly different grades, which would make old and new results incomparable.
+textstat==0.7.3
+
+# Screenshots and accessibility audit (complete_tests.py shots, accessibility_audit.py)
+playwright>=1.40
+axe-playwright-python>=0.1.4

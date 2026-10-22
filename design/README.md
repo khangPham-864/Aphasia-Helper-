@@ -1,90 +1,50 @@
----
-
-## `design/README.md`
-
-```markdown
 # Design
 
-Use this folder for design artefacts and design rationale.
+This folder shows how we understood our users, which designs we tried, and how expert and user feedback changed the prototype.
 
-This folder should show how the team understood users, explored possible solutions, made design decisions, and improved the prototype over time.
+We could not work directly with people with aphasia during the course. Most design decisions were therefore based on research, expert reviews with Dr Peter Worthy, and usability sessions with university students.
 
-## What to Include
+---
 
-- sketches
-- wireframes
-- mockups
-- user flows
-- interface designs
-- interaction designs
-- design iteration notes
-- design rationale
-- links to external design tools such as Figma, Miro, Canva, or similar platforms
+## What is in here
 
-## Design Evidence
+| Folder or file | What it holds |
+|---|---|
+| [`research.md`](research.md) | Background research: sources, first prompt ideas, competitors and early testing ideas |
+| [`SystemDiagram.png`](SystemDiagram.png) | Overview of how the extension, backend and language model connect |
+| [`UI-Mockup/`](UI-Mockup/) | First popup mockups (Khang and Michael) and Dr Worthy's Week 7 feedback on them |
+| [`potential-changes/`](potential-changes/) | Feature proposals (automatic simplification, levels of simplification, page caching, side panel and border designs), each with its ethics and privacy considerations |
+| [`expert-evaluation/`](expert-evaluation/) | Every expert session, from the first requirements interview to the Week 11 review. Start with its [`README.md`](expert-evaluation/README.md) |
+| [`student-evaluation/`](student-evaluation/) | Analysis of the student usability sessions and the recommendations that came out of them. The raw session notes are in [`evidence/user-testing/student-evaluation/`](../evidence/user-testing/student-evaluation/) |
 
-This folder should not only contain final polished designs. It should also show how the design changed over time and why changes were made.
+Testing of the prototype is in [`tests/`](../tests/).
 
-Useful evidence may include:
+---
 
-- early sketches
-- alternative design options
-- feedback from users, mentors, or stakeholders
-- before-and-after design changes
-- explanations of major design decisions
+## How the design changed
 
-## External Design Tools
+| Stage | Input | What changed |
+|---|---|---|
+| Requirements | First interview with Dr Worthy | Short sentences and common words (about Year 5 reading level), information in separate blocks, consistent icons, links not marked by underline alone, and no important information lost |
+| First mockups | Khang's and Michael's popup designs | One main action per screen, sans-serif text, a slider for the level of simplification |
+| Week 7 | Dr Worthy reviewed the mockups | Popup replaced by a side panel with a clear border, large square buttons, plain labels ("Make easy", "Show original"), Auto toggle kept visible on the main panel |
+| Week 9 | Second expert reviewed simplified pages | One-column layout instead of cards side by side, more space, the same style across levels |
+| Weeks 10–11 | Student usability sessions | Tooltips on every control. The slider and "Save pages" were confusing |
+| Week 11 | Dr Worthy reviewed test results and student findings | The core approach was confirmed. Recorded as future work: three buttons instead of the slider, "Save" instead of "Save pages", one main image per page, and an icon in front of every link |
 
-If design work is stored outside GitHub, include clear links here.
+When students and the expert disagreed, we followed the expert, because the students did not have aphasia. For example, students asked for shorter pages, but Dr Worthy advised that understanding matters more than scrolling, so we kept the page length.
 
-For each external link, briefly explain:
+---
 
-- what the link contains
-- who contributed to it
-- how it relates to the project
-- whether it is an early draft, current design, or final version
-```
+## Key requirements from the first expert interview
 
+- Use **shorter sentences** and **common words**, at about a **Year 5 reading level**.
+- Put related information into clearly separated **cards or blocks**.
+- Keep layouts, reading order and image–text pairs consistent.
+- Put contact details, opening hours, help information and important links where they are easy to find.
+- Pair words with **meaningful, consistent icons**.
+- Do not rely only on underlining to show links.
+- Keep all important information when simplifying a page.
+- Existing browser tools change how a page looks, but do not help with **understanding the language**.
 
-
-## Meeting Notes Summary
-
-
-
-### Source Documents
-
-- [Interview Findings](./design/interviewFinding.md)
-- [Interview Transcript](./design/interviewTranscript.md)
-
-
-
-### Overview
-
-The interview with **Dr Peter Worthy** explored the web accessibility challenges experienced by people with aphasia. The main challenge is understanding **language and meaning**, particularly when webpages contain too many words, complex sentences, unusual terminology, or unclear relationships between pieces of content.
-
-### Key Findings
-
-- Simplify content using **shorter sentences** and **common words**, targeting approximately a **Year 5 reading level**.
-- Organise related information into clearly separated **cards or blocks**.
-- Maintain consistent layouts, reading sequences, and image–text relationships.
-- Extract contact details, opening hours, help information, and important links into an easy-to-find location.
-- Combine words with **meaningful and consistent icons**.
-- Avoid relying only on underlining to identify hyperlinks.
-- Preserve all important information when simplifying or restructuring a webpage.
-- Existing browser accessibility tools can improve visual presentation but do not adequately address **language comprehension**.
-
-
-
-### Proposed Solutions
-
-Two potential implementations were identified:
-
-1. **Browser extension**
-  - Simplify selected content in a side panel.
-  - Transform parts of the current webpage.
-  - Potentially re-render the entire page using a more accessible structure.
-2. **Separate webpage transformation tool**
-  - Retrieve webpage content from a URL.
-  - Simplify the language.
-  - Re-render the content using a consistent and accessible structure.
-
+Full transcript and findings: [`expert-evaluation/interviewTranscript.md`](expert-evaluation/interviewTranscript.md) and [`expert-evaluation/interviewFinding.md`](expert-evaluation/interviewFinding.md).

@@ -1,0 +1,20 @@
+_______________ coverage: run 2026-10-22 _______________
+
+Name                                             Stmts   Miss  Cover   Missing
+------------------------------------------------------------------------------
+src/backend/api/errors.py                           38      2    95%   35-36
+src/backend/api/routes/health.py                     8      0   100%
+src/backend/api/routes/simplify.py                  18      0   100%
+src/backend/contracts/simplification.py              9      0   100%
+src/backend/core/config.py                           9      0   100%
+src/backend/llm/__init__.py                         17      0   100%
+src/backend/llm/base.py                              2      0   100%
+src/backend/llm/gemini.py                           19      0   100%
+src/backend/llm/mock.py                              3      0   100%
+src/backend/llm/openai.py                           17      0   100%
+src/backend/main.py                                 11      2    82%   29-31
+src/backend/prompts.py                              13      0   100%
+src/backend/services/simplification_service.py      12      0   100%
+------------------------------------------------------------------------------
+TOTAL                                              176      4    98%
+72 passed in 1.31s

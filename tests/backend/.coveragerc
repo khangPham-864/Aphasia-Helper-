@@ -1,0 +1,14 @@
+[run]
+data_file = tests/backend/.coverage
+source =
+    api
+    services
+    contracts
+    llm
+    prompts
+
+[html]
+directory = tests/backend/coverage-html
+
+[report]
+show_missing = True

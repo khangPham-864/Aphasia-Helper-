@@ -31,6 +31,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+pytest-cache-files-*/
+.coverage
+coverage-html/
 
 # Java
 *.class

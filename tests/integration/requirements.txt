@@ -1,5 +1,0 @@
-# Install the backend first:
-#   pip install -r src/backend/requirements.txt
-#   pip install -r tests/integration/requirements.txt
-pytest>=8.0
-httpx>=0.27
